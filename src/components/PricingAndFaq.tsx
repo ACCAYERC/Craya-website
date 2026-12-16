@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
@@ -82,6 +82,8 @@ const FOOTER_LINKS = [
   { label: "More", href: "#more" },
   { label: "Pricing", href: "#pricing" },
   { label: "FAQ", href: "#faq" },
+  { label: "Terms", href: "/terms" },
+  { label: "Privacy", href: "/privacy" },
 ];
 
 function GitHubIcon({ className = "w-4 h-4" }: { className?: string }) {
@@ -104,7 +106,22 @@ function GitHubIcon({ className = "w-4 h-4" }: { className?: string }) {
 export function PricingAndFaq() {
   const reducedMotion = useReducedMotion();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [claimedSlots] = useState(0);
+  const [claimedSlots, setClaimedSlots] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/license/slots")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data && typeof data.claimed === "number") {
+          setClaimedSlots(data.claimed);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const remainingSlots = Math.max(0, TOTAL_SLOTS - claimedSlots);
   const claimedPct = Math.round((claimedSlots / TOTAL_SLOTS) * 100);

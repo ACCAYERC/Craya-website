@@ -36,9 +36,9 @@ export async function GET(request: Request) {
     const licenseKey = searchParams.get("licenseKey")?.trim().toUpperCase() || "";
     const machineId = searchParams.get("machineId")?.trim() || "";
 
-    if (!licenseKey || !machineId) {
+    if (!licenseKey) {
       return NextResponse.json(
-        { ok: false, error: "licenseKey and machineId are required." },
+        { ok: false, error: "licenseKey is required." },
         { status: 400 }
       );
     }
@@ -82,7 +82,7 @@ export async function GET(request: Request) {
     const usedSlots = machines.length;
 
     // Check if this specific machine is already activated (offline-safe: no slot consumption)
-    const isAlreadyActivated = machines.includes(machineId);
+    const isAlreadyActivated = machineId ? machines.includes(machineId) : false;
 
     // Calculate remaining slots
     const remainingSlots = Math.max(0, maxMachines - usedSlots);

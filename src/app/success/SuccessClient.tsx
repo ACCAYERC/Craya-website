@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
@@ -12,7 +13,6 @@ import {
   KeyRound,
   Monitor,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import { CrayaLogo } from "../../components/CrayaLogo";
 
@@ -46,12 +46,43 @@ export function SuccessClient({
   buyerEmail = "",
   downloadUrl,
 }: SuccessClientProps) {
+  const router = useRouter();
   const reducedMotion = useReducedMotion();
   const [copied, setCopied] = useState(false);
+  const [slotInfo, setSlotInfo] = useState<{
+    usedSlots: number;
+    maxMachines: number;
+    status: string;
+  } | null>(null);
 
   const hasKey = licenseKey.length > 0;
   const hasDownloadUrl = downloadUrl.length > 0;
   const firstName = buyerName.trim().split(/\s+/)[0] ?? "";
+
+  useEffect(() => {
+    if (!hasKey) return;
+    let active = true;
+    fetch(`/api/license/status?licenseKey=${encodeURIComponent(licenseKey)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (
+          active &&
+          data?.ok &&
+          typeof data.usedSlots === "number" &&
+          typeof data.maxMachines === "number"
+        ) {
+          setSlotInfo({
+            usedSlots: data.usedSlots,
+            maxMachines: data.maxMachines,
+            status: String(data.status || "active"),
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [hasKey, licenseKey]);
 
   const handleCopy = async () => {
     if (!hasKey) return;
@@ -97,31 +128,12 @@ export function SuccessClient({
       className="min-h-screen flex flex-col px-5 sm:px-6 py-8 sm:py-12 relative overflow-x-clip"
       style={{ backgroundColor: "var(--bg)", color: "var(--text)" }}
     >
-      {/* Subtle Ambient Accent Glow */}
-      <motion.div
-        aria-hidden="true"
-        animate={
-          reducedMotion
-            ? { opacity: 0.4, scale: 1 }
-            : {
-                opacity: [0.32, 0.52, 0.32],
-                scale: [1, 1.04, 1],
-              }
-        }
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none fixed -top-32 left-1/2 -translate-x-1/2 w-[680px] h-[260px] rounded-full blur-3xl"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(139, 92, 246, 0.16), transparent 70%)",
-        }}
-      />
-
       {/* Top Bar */}
       <motion.header
-        initial={reducedMotion ? false : { opacity: 0, y: -10 }}
+        initial={reducedMotion ? false : { opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: EASE }}
-        className="relative z-10 max-w-[980px] w-full mx-auto flex items-center justify-between gap-4 mb-10"
+        transition={{ duration: 0.32, ease: EASE }}
+        className="max-w-[980px] w-full mx-auto flex items-center justify-between gap-4 mb-10"
       >
         <Link href="/" className="no-underline" aria-label="Craya home">
           <CrayaLogo size={24} priority />
@@ -141,22 +153,22 @@ export function SuccessClient({
       </motion.header>
 
       {/* Main Content */}
-      <main className="relative z-10 flex-1 flex items-center justify-center">
+      <main className="flex-1 flex items-center justify-center">
         <div className="max-w-[980px] w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Column: License Key, Installer Download & Quick Setup */}
           <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: EASE }}
+            transition={{ duration: 0.38, ease: EASE }}
             className="lg:col-span-7"
           >
             <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
               <span
-                className="inline-flex items-center gap-1.5 text-[12px] font-mono uppercase tracking-[0.08em]"
+                className="inline-flex items-center gap-1.5 text-[12px] font-mono"
                 style={{ color: "var(--accent-text)" }}
               >
-                <Sparkles className="w-3.5 h-3.5" strokeWidth={1.7} />
-                <span>Purchase complete · License ready</span>
+                <KeyRound className="w-3.5 h-3.5" strokeWidth={1.6} />
+                <span>License ready</span>
               </span>
 
               <span
@@ -168,7 +180,11 @@ export function SuccessClient({
                   style={{ color: "var(--accent-text)" }}
                   strokeWidth={1.6}
                 />
-                <span>2-PC Lifetime License</span>
+                <span>
+                  {slotInfo
+                    ? `${slotInfo.usedSlots} / ${slotInfo.maxMachines} PCs activated`
+                    : "2-PC Lifetime License"}
+                </span>
               </span>
             </div>
 
@@ -188,39 +204,25 @@ export function SuccessClient({
               activate Craya on up to 2 PCs.
             </p>
 
-            {/* License Key Block */}
+            {/* Box-Free License Key Row with Text-Embedded Actions */}
             <div
               className="mt-7 py-5 border-y"
               style={{ borderColor: "var(--line)" }}
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <span
-                  className="inline-flex items-center gap-1.5 text-[12px] font-mono"
-                  style={{ color: "var(--dim)" }}
-                >
-                  <KeyRound
-                    className="w-3.5 h-3.5"
-                    style={{ color: "var(--accent-text)" }}
-                    strokeWidth={1.6}
-                  />
-                  <span>Your license key</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <span className="text-[12px] font-mono" style={{ color: "var(--dim)" }}>
+                  License key
                 </span>
                 {(buyerName || buyerEmail) && (
                   <span className="text-[12px] font-mono" style={{ color: "var(--faint)" }}>
-                    Issued to {[buyerName, buyerEmail].filter(Boolean).join(" · ")}
+                    {[buyerName, buyerEmail].filter(Boolean).join(" · ")}
                   </span>
                 )}
               </div>
 
-              <div
-                className="rounded-[12px] border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                style={{
-                  backgroundColor: "var(--surface)",
-                  borderColor: "var(--line-strong)",
-                }}
-              >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                 <code
-                  className="font-mono text-[15.5px] sm:text-[17px] font-medium tracking-wide break-all select-all"
+                  className="font-mono text-[16px] sm:text-[18px] font-medium tracking-wide break-all select-all"
                   style={{
                     color: hasKey ? "var(--text)" : "var(--dim)",
                   }}
@@ -228,19 +230,13 @@ export function SuccessClient({
                   {hasKey ? licenseKey : "No key in URL (?key=CRYA-...)"}
                 </code>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-4 shrink-0 text-[13px] font-medium">
                   <button
                     type="button"
-                    onClick={handleCopy}
+                    onClick={() => void handleCopy()}
                     disabled={!hasKey}
-                    className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[8px] border text-[13px] font-medium cursor-pointer transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-1.5 py-1 cursor-pointer underline-offset-4 hover:underline transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
                     style={{
-                      backgroundColor: copied
-                        ? "var(--accent-soft)"
-                        : "var(--surface-muted)",
-                      borderColor: copied
-                        ? "rgba(139, 92, 246, 0.45)"
-                        : "var(--line-strong)",
                       color: copied ? "var(--accent-text)" : "var(--text)",
                     }}
                   >
@@ -257,17 +253,15 @@ export function SuccessClient({
                     )}
                   </button>
 
+                  <span style={{ color: "var(--faint)" }}>·</span>
+
                   <button
                     type="button"
                     onClick={handleSaveTxt}
                     disabled={!hasKey}
                     aria-label="Save license key as text file"
-                    className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-[8px] border text-[13px] font-medium cursor-pointer transition-opacity hover:opacity-85 disabled:opacity-45 disabled:cursor-not-allowed"
-                    style={{
-                      backgroundColor: "transparent",
-                      borderColor: "var(--line-strong)",
-                      color: "var(--dim)",
-                    }}
+                    className="inline-flex items-center gap-1.5 py-1 cursor-pointer underline-offset-4 hover:underline transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
+                    style={{ color: "var(--dim)" }}
                   >
                     <FileText className="w-3.5 h-3.5" strokeWidth={1.6} />
                     <span>Save .txt</span>
@@ -279,11 +273,14 @@ export function SuccessClient({
             {/* Installer Download CTA */}
             <div className="mt-6">
               {hasDownloadUrl ? (
-                <a
+                <motion.a
                   href={downloadUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full h-12 px-5 rounded-[10px] text-[14.5px] font-semibold flex items-center justify-center gap-2 no-underline transition-opacity hover:opacity-95 active:scale-[0.985]"
+                  whileHover={reducedMotion ? { y: 0 } : { y: -1 }}
+                  whileTap={reducedMotion ? { scale: 1 } : { scale: 0.985 }}
+                  transition={{ duration: 0.16, ease: EASE }}
+                  className="w-full h-12 px-5 rounded-[10px] text-[14.5px] font-semibold flex items-center justify-center gap-2 no-underline transition-opacity hover:opacity-95"
                   style={{
                     backgroundColor: "var(--btn-bg)",
                     color: "var(--btn-text)",
@@ -292,19 +289,19 @@ export function SuccessClient({
                 >
                   <Download className="w-4 h-4" strokeWidth={1.8} />
                   <span>Download Craya-Setup.exe</span>
-                </a>
+                </motion.a>
               ) : (
                 <button
                   type="button"
-                  disabled
-                  className="w-full h-12 px-5 rounded-[10px] text-[14.5px] font-semibold flex items-center justify-center gap-2 opacity-50 cursor-not-allowed"
+                  onClick={() => router.push("/")}
+                  className="w-full h-12 px-5 rounded-[10px] text-[14.5px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-opacity hover:opacity-95"
                   style={{
                     backgroundColor: "var(--btn-bg)",
                     color: "var(--btn-text)",
                   }}
                 >
                   <Download className="w-4 h-4" strokeWidth={1.8} />
-                  <span>Installer URL not configured</span>
+                  <span>Go to installer page</span>
                 </button>
               )}
 
@@ -338,8 +335,14 @@ export function SuccessClient({
               </h2>
 
               <ol className="space-y-3 text-[13.5px]" style={{ color: "var(--dim)" }}>
-                {SETUP_STEPS.map((step) => (
-                  <li key={step.num} className="flex items-start gap-3">
+                {SETUP_STEPS.map((step, idx) => (
+                  <motion.li
+                    key={step.num}
+                    initial={reducedMotion ? false : { opacity: 0, x: -6 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.28, delay: 0.08 + idx * 0.05, ease: EASE }}
+                    className="flex items-start gap-3"
+                  >
                     <span
                       className="font-mono text-[11.5px] mt-0.5 shrink-0 tabular-nums"
                       style={{ color: "var(--accent-text)" }}
@@ -347,7 +350,7 @@ export function SuccessClient({
                       {step.num}
                     </span>
                     <span className="leading-relaxed">{step.text}</span>
-                  </li>
+                  </motion.li>
                 ))}
               </ol>
 
@@ -366,24 +369,24 @@ export function SuccessClient({
 
           {/* Right Column: Plain-English Thank You Letter */}
           <motion.aside
-            initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.1, ease: EASE }}
+            transition={{ duration: 0.4, delay: 0.08, ease: EASE }}
             className="lg:col-span-5 lg:border-l lg:pl-10 pt-6 lg:pt-0 border-t lg:border-t-0"
             style={{ borderColor: "var(--line)" }}
           >
             <span
-              className="text-[11.5px] font-mono uppercase tracking-[0.08em]"
+              className="text-[11.5px] font-mono"
               style={{ color: "var(--accent-text)" }}
             >
-              A note from us
+              Thank you
             </span>
 
             <h2
               className="mt-2 text-[22px] font-medium tracking-[-0.02em]"
               style={{ fontFamily: "var(--font-display)", color: "var(--text)" }}
             >
-              Thank you for getting Craya
+              Welcome to Craya
             </h2>
 
             <div
@@ -398,25 +401,19 @@ export function SuccessClient({
               </p>
 
               <p>
-                Thank you for choosing Craya. We built it for people who want music,
-                focus timers, AI agents, recent downloads, and everyday tools right at
-                the top of their Windows screen without cluttered windows or monthly
-                subscriptions.
+                Thank you for getting Craya. You have music, timers, calls, AI agents,
+                recent downloads, and everyday tools right at the top of your Windows
+                screen without heavy windows or monthly fees.
               </p>
 
               <p>
-                Please keep a copy of your license key using the{" "}
-                <strong style={{ color: "var(--text)" }}>Copy key</strong> or{" "}
-                <strong style={{ color: "var(--text)" }}>Save .txt</strong> button on this
-                page. Your key works on up to{" "}
-                <strong style={{ color: "var(--text)" }}>2 Windows PCs</strong> and
-                includes every future Craya v1.x update.
+                Save your key with <strong style={{ color: "var(--text)" }}>Copy key</strong>{" "}
+                or <strong style={{ color: "var(--text)" }}>Save .txt</strong>. It works on
+                up to <strong style={{ color: "var(--text)" }}>2 Windows PCs</strong> and
+                covers all v1.x updates.
               </p>
 
-              <p>
-                We hope Craya makes your daily work calmer and faster. Thank you for
-                supporting an independent project.
-              </p>
+              <p>Thanks for building with Craya.</p>
 
               <p className="pt-1 font-medium" style={{ color: "var(--text)" }}>
                 — Team Craya
@@ -427,7 +424,7 @@ export function SuccessClient({
               className="mt-6 pt-5 border-t text-[12.5px] leading-relaxed"
               style={{ borderColor: "var(--line)", color: "var(--faint)" }}
             >
-              Need to review license rules or 2-PC terms? Read the{" "}
+              License details and 2-PC rules are in our{" "}
               <Link
                 href="/terms"
                 className="underline"
