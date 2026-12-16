@@ -36,9 +36,26 @@ const pixelifySans = Pixelify_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://craya-website.vercel.app"),
   title: "Craya | Quiet Windows Notch for Focus, Music, and Tools",
   description:
     "A compact notch at the top of your Windows screen for music controls, focus timers, tasks, AI shortcuts, and clipboard history.",
+  openGraph: {
+    title: "Craya | Quiet Windows Notch for Focus, Music, and Tools",
+    description:
+      "A compact notch at the top of your Windows screen for music controls, focus timers, tasks, AI shortcuts, and clipboard history.",
+    url: "https://craya-website.vercel.app",
+    siteName: "Craya",
+    type: "website",
+    images: [{ url: "/more/overview-hud.jpg", width: 1344, height: 756, alt: "Craya Windows notch HUD" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Craya | Quiet Windows Notch for Focus, Music, and Tools",
+    description:
+      "A compact notch at the top of your Windows screen for music controls, focus timers, tasks, AI shortcuts, and clipboard history.",
+    images: ["/more/overview-hud.jpg"],
+  },
 };
 
 export default function RootLayout({

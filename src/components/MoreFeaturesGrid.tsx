@@ -296,8 +296,8 @@ export function MoreFeaturesGrid() {
                       src={item.src}
                       alt={item.alt}
                       fill
-                      unoptimized
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      quality={80}
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 400px"
                       className="object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                     />
                   </button>
@@ -364,8 +364,8 @@ export function MoreFeaturesGrid() {
                   src={activeModalItem.src}
                   alt={activeModalItem.alt}
                   fill
-                  unoptimized
-                  sizes="100vw"
+                  quality={85}
+                  sizes="(max-width: 1280px) 100vw, 1280px"
                   className="object-cover object-top"
                 />
                 <button

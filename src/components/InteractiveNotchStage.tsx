@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   motion,
   useReducedMotion,
@@ -17,8 +17,32 @@ export function InteractiveNotchStage() {
   const stageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
+  const [nearView, setNearView] = useState(false);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          setNearView(true);
+          if (!reducedMotion && videoRef.current?.paused) {
+            void videoRef.current.play().then(() => setPlaying(true)).catch(() => {});
+          }
+        } else if (videoRef.current && !videoRef.current.paused) {
+          videoRef.current.pause();
+          setPlaying(false);
+        }
+      },
+      { rootMargin: "250px 0px" }
+    );
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [reducedMotion]);
 
   const { scrollYProgress } = useScroll({
     target: stageRef,
@@ -78,14 +102,13 @@ export function InteractiveNotchStage() {
         <div className="relative group rounded-[24px] overflow-hidden border-0 bg-transparent shadow-[0_28px_80px_rgba(0,0,0,0.45)]">
           <video
             ref={videoRef}
-            src="/preview.mp4"
-            autoPlay={!reducedMotion}
+            src={nearView ? "/preview.mp4" : undefined}
             loop
             muted={muted}
             playsInline
-            preload="metadata"
+            preload={nearView ? "metadata" : "none"}
             aria-label="Craya Windows notch demo video"
-            className="block w-full h-auto rounded-[24px] border-0 outline-none"
+            className="block w-full h-auto aspect-[2560/1352] rounded-[24px] border-0 outline-none bg-[#13171D]"
           />
 
           <div className="absolute bottom-4 right-4 flex items-center gap-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200">

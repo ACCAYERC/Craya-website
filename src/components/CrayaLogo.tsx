@@ -4,17 +4,24 @@ import Image from "next/image";
 interface CrayaLogoProps {
   size?: number;
   showWordmark?: boolean;
+  priority?: boolean;
   className?: string;
 }
 
-export function CrayaMark({ size = 24 }: { size?: number }) {
+export function CrayaMark({
+  size = 24,
+  priority = false,
+}: {
+  size?: number;
+  priority?: boolean;
+}) {
   return (
     <Image
       src="/craya-logo.png"
       alt="Craya logo"
       width={size}
       height={size}
-      unoptimized
+      priority={priority}
       className="shrink-0 object-contain select-none"
     />
   );
@@ -23,11 +30,12 @@ export function CrayaMark({ size = 24 }: { size?: number }) {
 export function CrayaLogo({
   size = 24,
   showWordmark = true,
+  priority = false,
   className = "",
 }: CrayaLogoProps) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <CrayaMark size={size} />
+      <CrayaMark size={size} priority={priority} />
       {showWordmark && (
         <span
           className="text-[18px] tracking-[-0.03em] font-bold leading-none select-none"

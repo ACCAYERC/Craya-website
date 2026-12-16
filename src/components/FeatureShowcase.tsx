@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Disc3,
@@ -71,8 +71,33 @@ function VideoDemoFrame({
   label: string;
   reducedMotion: boolean;
 }) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(true);
+  const [nearView, setNearView] = useState(false);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          setNearView(true);
+          if (!reducedMotion && videoRef.current?.paused) {
+            void videoRef.current.play().then(() => setPlaying(true)).catch(() => {});
+          }
+        } else if (videoRef.current && !videoRef.current.paused) {
+          videoRef.current.pause();
+          setPlaying(false);
+        }
+      },
+      { rootMargin: "250px 0px" }
+    );
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [reducedMotion, src]);
 
   const toggleVideo = () => {
     const el = videoRef.current;
@@ -88,6 +113,7 @@ function VideoDemoFrame({
 
   return (
     <motion.div
+      ref={containerRef}
       key={src}
       initial={reducedMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
@@ -97,14 +123,13 @@ function VideoDemoFrame({
     >
       <video
         ref={videoRef}
-        src={src}
-        autoPlay={!reducedMotion}
+        src={nearView ? src : undefined}
         loop
         muted
         playsInline
-        preload="metadata"
+        preload={nearView ? "metadata" : "none"}
         aria-label={label}
-        className="block w-full h-auto rounded-[24px] border-0 outline-none"
+        className="block w-full h-auto aspect-[16/9] rounded-[24px] border-0 outline-none bg-[#13171D]"
       />
       <button
         type="button"

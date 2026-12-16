@@ -75,6 +75,7 @@ export default function HomePage() {
               alt="Coastal landscape hero background"
               fill
               priority
+              fetchPriority="high"
               quality={95}
               sizes="100vw"
               className="object-cover object-center"
@@ -102,16 +103,12 @@ export default function HomePage() {
           {/* Top spacer so centered block sits at optical middle */}
           <div className="h-4 sm:h-8" aria-hidden="true" />
 
-          {/* Centered Hero Content */}
+          {/* Centered Hero Content — keep LCP headline visible immediately on SSR */}
           <motion.div
             style={reducedMotion ? {} : { y: heroCopyY }}
             className="relative z-10 max-w-[860px] mx-auto text-center my-auto py-8"
           >
-            <motion.div
-              initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.42, ease: EASE }}
-            >
+            <div>
               <h1
                 className="text-[38px] sm:text-[56px] lg:text-[68px] font-medium tracking-[-0.03em] leading-[1.05] text-[#F8FAFC]"
                 style={{ fontFamily: "var(--font-display)" }}
@@ -161,14 +158,9 @@ export default function HomePage() {
                 </motion.span>
                 <span> work</span>
               </div>
-            </motion.div>
+            </div>
 
-            <motion.p
-              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.07, ease: EASE }}
-              className="mt-5 text-[15.5px] sm:text-[17.5px] leading-[1.6] max-w-[600px] mx-auto text-[#E2E8F0]"
-            >
+            <p className="mt-5 text-[15.5px] sm:text-[17.5px] leading-[1.6] max-w-[600px] mx-auto text-[#E2E8F0]">
               Craya keeps music, focus timers, tasks, AI tools, and clipboard
               history tucked at the top of your Windows screen until you hover or
               press{" "}
@@ -181,14 +173,9 @@ export default function HomePage() {
                 </kbd>
               </span>
               .
-            </motion.p>
+            </p>
 
-            <motion.div
-              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.13, ease: EASE }}
-              className="mt-7 flex flex-wrap items-center justify-center gap-3"
-            >
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <a
                 href="#pricing"
                 className="group inline-flex items-center justify-center gap-2 h-12 px-7 rounded-full text-[14.5px] font-semibold no-underline bg-[#F8FAFC] text-[#0D0F12] hover:bg-white active:scale-[0.98] transition-[transform,background-color]"
@@ -206,17 +193,12 @@ export default function HomePage() {
                 <span>Try the notch</span>
                 <ArrowDown className="w-4 h-4" strokeWidth={1.6} />
               </a>
-            </motion.div>
+            </div>
 
-            <motion.p
-              initial={reducedMotion ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.4, delay: 0.19, ease: EASE }}
-              className="mt-4 text-[13px] text-[#CBD5E1]"
-            >
+            <p className="mt-4 text-[13px] text-[#CBD5E1]">
               Version 1.3.0 · $5.50 one-time · 1 license key (2 PCs) · Lifetime
               updates
-            </motion.p>
+            </p>
           </motion.div>
 
           {/* Bottom-Edge Meta Strip */}

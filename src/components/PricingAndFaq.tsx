@@ -513,7 +513,7 @@ export function PricingAndFaq() {
               transition={{ duration: 0.32, delay: 0.05, ease: EASE }}
               className="flex items-center gap-3"
             >
-              <a href="#top" className="no-underline" aria-label="Back to top">
+              <a href="#top" className="no-underline" aria-label="Craya, back to top">
                 <CrayaLogo size={22} />
               </a>
               <span className="text-[13px]" style={{ color: "var(--dim)" }}>

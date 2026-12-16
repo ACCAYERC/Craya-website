@@ -1,0 +1,17 @@
+# CRAYA
+
+> The notch that Windows never gave you. Built for your deep work.
+
+CRAYA is a lightweight Windows notch HUD built with Tauri and Rust. Hover, click, or press `Alt+Space` to open it.
+
+## Key Modules
+- **Media & Synced Lyrics**: Windows Media Session controls with artwork, timeline seeking, and scrolling lyrics.
+- **AI Coding Agents**: Tracks Google Antigravity, Kilo Code, Claude Code, Cursor, and OpenAI Codex with live status and permission approvals.
+- **Focus Timer**: Draggable focus ring and seven timer styles inside the notch pill.
+- **Drop Shelf & Clipboard**: Drag files onto the notch for instant local Wi-Fi QR sharing plus pinned clipboard history.
+- **Custom Translation**: Instant translation across 28 languages right inside the notch.
+- **Smart Insomnia, System Monitor & Downloads**: Screen wake-lock, live CPU/GPU/RAM gauges, and recent download access.
+
+## Links
+- Home: https://craya-website.vercel.app/
+- Source: https://github.com/ACCAYERC/Craya-website

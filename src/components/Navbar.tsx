@@ -36,7 +36,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
 
   return (
     <motion.header
-      initial={reducedMotion ? false : { opacity: 0, y: -10 }}
+      initial={false}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: EASE }}
       className="fixed top-3 left-0 right-0 z-50 px-4 sm:px-6 pointer-events-none"
@@ -58,7 +58,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
           className="flex items-center rounded-full py-1 px-1 no-underline"
           aria-label="Craya home"
         >
-          <CrayaLogo size={24} />
+          <CrayaLogo size={24} priority />
         </a>
 
         <nav
