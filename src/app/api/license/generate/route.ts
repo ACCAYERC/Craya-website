@@ -121,7 +121,12 @@ export async function POST(request: Request) {
       );
     }
 
-    const successUrl = `/success?key=${encodeURIComponent(licenseKey)}`;
+    const params = new URLSearchParams({
+      key: licenseKey,
+      name,
+      email,
+    });
+    const successUrl = `/success?${params.toString()}`;
 
     return NextResponse.json({
       ok: true,
