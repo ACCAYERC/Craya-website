@@ -5,7 +5,7 @@ import { SuccessClient } from "./SuccessClient";
 export const metadata: Metadata = {
   title: "Craya | License Key & Installer Download",
   description:
-    "Copy your Craya 2-PC license key, read your thank-you note, and download the Craya-Setup.exe installer for Windows 10 and 11.",
+    "Copy your Craya 2-PC license key, read your thank-you note, and download CRAYA_1.0.1_x64-setup.exe for Windows 10 and 11.",
 };
 
 function getSingleParam(value: string | string[] | undefined): string {
@@ -26,7 +26,7 @@ export default async function SuccessPage({
   const licenseKey = getSingleParam(resolved.key);
   const buyerName = getSingleParam(resolved.name);
   const buyerEmail = getSingleParam(resolved.email);
-  const downloadUrl = process.env.NEXT_PUBLIC_CRAYA_EXE_URL ?? "";
+  const downloadUrl = "/CRAYA_1.0.1_x64-setup.exe";
 
   return (
     <SuccessClient
