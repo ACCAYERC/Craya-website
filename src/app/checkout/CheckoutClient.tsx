@@ -3,21 +3,28 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Check,
-  KeyRound,
   Mail,
   ShieldCheck,
+  Sparkles,
   User,
 } from "lucide-react";
 import { CrayaLogo, CrayaMark } from "../../components/CrayaLogo";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const PERKS = [
+  "1 license key valid on up to 2 PCs",
+  "Lifetime v1.x updates included",
+  "Instant Craya-Setup.exe download",
+  "No monthly subscription or cloud lock-in",
+];
 
 export function CheckoutClient() {
   const router = useRouter();
@@ -85,84 +92,95 @@ export function CheckoutClient() {
 
   return (
     <div
-      className="min-h-screen flex flex-col px-5 sm:px-6 py-8 sm:py-12"
+      className="min-h-screen flex flex-col px-5 sm:px-6 py-8 sm:py-12 relative overflow-x-clip"
       style={{ backgroundColor: "var(--bg)", color: "var(--text)" }}
     >
+      {/* Subtle Ambient Accent Glow */}
+      <motion.div
+        aria-hidden="true"
+        animate={
+          reducedMotion
+            ? { opacity: 0.4, scale: 1 }
+            : {
+              opacity: [0.35, 0.55, 0.35],
+              scale: [1, 1.04, 1],
+            }
+        }
+        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+        className="pointer-events-none fixed -top-32 left-1/2 -translate-x-1/2 w-[680px] h-[260px] rounded-full blur-3xl"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(139, 92, 246, 0.16), transparent 70%)",
+        }}
+      />
+
       {/* Top Navigation */}
-      <header className="max-w-[920px] w-full mx-auto flex items-center justify-between gap-4 mb-10">
+      <motion.header
+        initial={reducedMotion ? false : { opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: EASE }}
+        className="relative z-10 max-w-[940px] w-full mx-auto flex items-center justify-between gap-4 mb-10"
+      >
         <Link href="/" className="no-underline" aria-label="Craya home">
           <CrayaLogo size={24} priority />
         </Link>
 
         <Link
           href="/#pricing"
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border text-[13px] font-medium no-underline transition-opacity hover:opacity-80"
-          style={{
-            backgroundColor: "var(--surface)",
-            borderColor: "var(--line)",
-            color: "var(--dim)",
-          }}
+          className="group inline-flex items-center gap-2 py-1.5 text-[13px] font-medium no-underline transition-colors hover:opacity-80"
+          style={{ color: "var(--dim)" }}
         >
-          <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.6} />
+          <ArrowLeft
+            className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-x-1"
+            strokeWidth={1.6}
+          />
           <span>Back to pricing</span>
         </Link>
-      </header>
+      </motion.header>
 
       {/* Main Checkout Layout */}
-      <main className="flex-1 flex items-center justify-center">
-        <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.36, ease: EASE }}
-          className="max-w-[920px] w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
-        >
-          {/* Left: Checkout Form */}
-          <form
+      <main className="relative z-10 flex-1 flex items-center justify-center">
+        <div className="max-w-[940px] w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left: Streamlined Form (No Boxed Cards) */}
+          <motion.form
             onSubmit={handleSubmit}
             noValidate
-            className="lg:col-span-7 rounded-[20px] border p-6 sm:p-8 relative overflow-hidden"
-            style={{
-              backgroundColor: "var(--surface)",
-              borderColor: "var(--line-strong)",
-              boxShadow:
-                "inset 0 1px 0 rgba(255, 255, 255, 0.08), var(--shadow-soft)",
-            }}
+            initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.42, ease: EASE }}
+            className="lg:col-span-7"
           >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-0 inset-x-10 h-[1px]"
-              style={{
-                background:
-                  "linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.65), transparent)",
-              }}
-            />
-
-            <div className="mb-6">
-              <span
-                className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[12px] font-mono border mb-3"
-                style={{
-                  backgroundColor: "var(--accent-soft)",
-                  borderColor: "rgba(139, 92, 246, 0.35)",
-                  color: "var(--accent-text)",
-                }}
+            <div className="mb-7">
+              <motion.span
+                initial={reducedMotion ? false : { opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.3, delay: 0.06, ease: EASE }}
+                className="inline-flex items-center gap-1.5 text-[12px] font-mono uppercase tracking-[0.08em] mb-2.5"
+                style={{ color: "var(--accent-text)" }}
               >
-                <KeyRound className="w-3.5 h-3.5" strokeWidth={1.7} />
-                <span>License Checkout</span>
-              </span>
+                <Sparkles className="w-3.5 h-3.5" strokeWidth={1.7} />
+                <span>Buy now</span>
+              </motion.span>
+
               <h1
-                className="text-[26px] sm:text-[32px] font-medium tracking-[-0.025em] leading-[1.15]"
+                className="text-[28px] sm:text-[34px] font-medium tracking-[-0.025em] leading-[1.14]"
                 style={{ fontFamily: "var(--font-display)", color: "var(--text)" }}
               >
                 Your details for Craya
               </h1>
-              <p className="mt-1.5 text-[14px]" style={{ color: "var(--dim)" }}>
-                Enter your name and email address to issue your 2-PC Windows license key.
+              <p className="mt-2 text-[14px]" style={{ color: "var(--dim)" }}>
+                Enter your name and email address to buy now and issue your 2-PC Windows
+                license key.
               </p>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-5">
               {/* Name */}
-              <div>
+              <motion.div
+                initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: 0.08, ease: EASE }}
+              >
                 <label
                   htmlFor="checkout-name"
                   className="block text-[13px] font-medium mb-1.5"
@@ -185,7 +203,7 @@ export function CheckoutClient() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Enter your name"
-                    className="w-full h-11 pl-10 pr-3.5 rounded-[10px] border text-[14px] outline-none transition-colors focus:border-[#8B5CF6]"
+                    className="w-full h-11 pl-10 pr-3.5 rounded-[10px] border text-[14px] outline-none transition-all duration-200 focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/20"
                     style={{
                       backgroundColor: "var(--surface-muted)",
                       borderColor: "var(--line-strong)",
@@ -193,10 +211,14 @@ export function CheckoutClient() {
                     }}
                   />
                 </div>
-              </div>
+              </motion.div>
 
               {/* Email */}
-              <div>
+              <motion.div
+                initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: 0.14, ease: EASE }}
+              >
                 <label
                   htmlFor="checkout-email"
                   className="block text-[13px] font-medium mb-1.5"
@@ -219,7 +241,7 @@ export function CheckoutClient() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full h-11 pl-10 pr-3.5 rounded-[10px] border text-[14px] outline-none transition-colors focus:border-[#8B5CF6]"
+                    className="w-full h-11 pl-10 pr-3.5 rounded-[10px] border text-[14px] outline-none transition-all duration-200 focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/20"
                     style={{
                       backgroundColor: "var(--surface-muted)",
                       borderColor: "var(--line-strong)",
@@ -227,16 +249,15 @@ export function CheckoutClient() {
                     }}
                   />
                 </div>
-              </div>
+              </motion.div>
 
-              {/* Wrong Email Consequence Notice */}
-              <div
-                className="rounded-[12px] border p-4 text-[13px] leading-[1.6]"
-                style={{
-                  backgroundColor: "rgba(245, 158, 11, 0.07)",
-                  borderColor: "rgba(245, 158, 11, 0.32)",
-                  color: "var(--dim)",
-                }}
+              {/* Inline Warning Strip (No Box) */}
+              <motion.div
+                initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: 0.2, ease: EASE }}
+                className="border-l-2 border-amber-400/70 pl-4 py-1 text-[13px] leading-[1.6]"
+                style={{ color: "var(--dim)" }}
               >
                 <div className="flex items-start gap-2.5">
                   <AlertTriangle
@@ -245,7 +266,7 @@ export function CheckoutClient() {
                   />
                   <div>
                     <p className="font-medium text-[#FDE68A]">
-                      Check your email carefully before continuing
+                      Check your email carefully before buying
                     </p>
                     <p className="mt-1">
                       Your license key and recovery record are tied directly to this email.
@@ -263,15 +284,20 @@ export function CheckoutClient() {
                     </p>
                   </div>
                 </div>
-              </div>
+              </motion.div>
 
-              {/* Terms Agreement Checkbox */}
-              <label className="flex items-start gap-3 pt-1 cursor-pointer select-none">
+              {/* Terms Agreement */}
+              <motion.label
+                initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: 0.24, ease: EASE }}
+                className="flex items-start gap-3 pt-1 cursor-pointer select-none"
+              >
                 <input
                   type="checkbox"
                   checked={acceptedTerms}
                   onChange={(e) => setAcceptedTerms(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 rounded accent-[#7C3AED] cursor-pointer shrink-0"
+                  className="mt-0.5 w-4 h-4 rounded accent-[#7C3AED] cursor-pointer shrink-0 transition-transform active:scale-90"
                 />
                 <span className="text-[13px] leading-[1.55]" style={{ color: "var(--dim)" }}>
                   I confirm that my name and email address are accurate, and I accept the{" "}
@@ -284,64 +310,80 @@ export function CheckoutClient() {
                   </Link>{" "}
                   including the consequences of entering an incorrect email.
                 </span>
-              </label>
+              </motion.label>
 
-              {error && (
-                <p
-                  role="alert"
-                  className="rounded-[10px] border px-3.5 py-2.5 text-[13px]"
+              {/* Animated Error Message */}
+              <AnimatePresence mode="wait">
+                {error && (
+                  <motion.p
+                    key={error}
+                    role="alert"
+                    initial={reducedMotion ? false : { opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2, ease: EASE }}
+                    className="border-l-2 border-rose-400 pl-3.5 py-1 text-[13px] text-[#FDA4AF]"
+                  >
+                    {error}
+                  </motion.p>
+                )}
+              </AnimatePresence>
+
+              {/* Buy Now Submit Button */}
+              <motion.div
+                initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: 0.28, ease: EASE }}
+                className="pt-1"
+              >
+                <motion.button
+                  type="submit"
+                  disabled={submitting}
+                  whileHover={reducedMotion || submitting ? {} : { y: -1 }}
+                  whileTap={reducedMotion || submitting ? {} : { scale: 0.985 }}
+                  transition={{ duration: 0.16, ease: EASE }}
+                  className="group w-full h-11 px-5 rounded-[10px] text-[14px] font-medium flex items-center justify-center gap-2 transition-opacity hover:opacity-95 cursor-pointer disabled:opacity-55"
                   style={{
-                    backgroundColor: "rgba(244, 63, 94, 0.08)",
-                    borderColor: "rgba(244, 63, 94, 0.35)",
-                    color: "#FDA4AF",
+                    backgroundColor: "var(--btn-bg)",
+                    color: "var(--btn-text)",
                   }}
                 >
-                  {error}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="group w-full h-11 px-4 rounded-[10px] text-[14px] font-medium flex items-center justify-center gap-2 transition-opacity hover:opacity-90 active:scale-[0.98] cursor-pointer disabled:opacity-55"
-                style={{
-                  backgroundColor: "var(--btn-bg)",
-                  color: "var(--btn-text)",
-                }}
-              >
-                {submitting ? (
-                  <>
-                    <span className="w-4 h-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                    <span>Generating your license key</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Continue &amp; Get License Key</span>
-                    <ArrowRight
-                      className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
-                      strokeWidth={1.7}
-                    />
-                  </>
-                )}
-              </button>
+                  {submitting ? (
+                    <>
+                      <span className="w-4 h-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                      <span>Preparing your buy now order...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Buy now</span>
+                      <ArrowRight
+                        className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                        strokeWidth={1.7}
+                      />
+                    </>
+                  )}
+                </motion.button>
+              </motion.div>
             </div>
-          </form>
+          </motion.form>
 
-          {/* Right: Order Summary */}
-          <aside
-            className="lg:col-span-5 rounded-[20px] border p-6"
-            style={{
-              backgroundColor: "var(--surface)",
-              borderColor: "var(--line)",
-              boxShadow: "var(--shadow-soft)",
-            }}
+          {/* Right: Clean Summary Flow Separated by Hairlines (No Box) */}
+          <motion.aside
+            initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.12, ease: EASE }}
+            className="lg:col-span-5 lg:border-l lg:pl-10 pt-6 lg:pt-0 border-t lg:border-t-0"
+            style={{ borderColor: "var(--line)" }}
           >
-            <div className="flex items-center justify-between gap-3 pb-4 border-b" style={{ borderColor: "var(--line)" }}>
+            <div
+              className="flex items-center justify-between gap-3 pb-5 border-b"
+              style={{ borderColor: "var(--line)" }}
+            >
               <div className="flex items-center gap-3">
                 <CrayaMark size={32} />
                 <div>
                   <h2
-                    className="text-[16.5px] font-medium"
+                    className="text-[17px] font-medium"
                     style={{ fontFamily: "var(--font-display)", color: "var(--text)" }}
                   >
                     Craya for Windows
@@ -352,26 +394,29 @@ export function CheckoutClient() {
                 </div>
               </div>
               <span
-                className="px-2.5 py-1 rounded-full text-[11px] font-medium"
-                style={{
-                  backgroundColor: "var(--accent-soft)",
-                  color: "var(--accent-text)",
-                }}
+                className="text-[11.5px] font-mono font-medium"
+                style={{ color: "var(--accent-text)" }}
               >
                 30% off
               </span>
             </div>
 
-            <div className="py-4 border-b flex items-baseline justify-between" style={{ borderColor: "var(--line)" }}>
+            <div
+              className="py-5 border-b flex items-baseline justify-between"
+              style={{ borderColor: "var(--line)" }}
+            >
               <span className="text-[13.5px]" style={{ color: "var(--dim)" }}>
                 One-time launch price
               </span>
               <div className="flex items-baseline gap-2">
-                <span className="text-[14px] line-through tabular-nums" style={{ color: "var(--faint)" }}>
+                <span
+                  className="text-[14px] line-through tabular-nums"
+                  style={{ color: "var(--faint)" }}
+                >
                   $5.50
                 </span>
                 <strong
-                  className="text-[28px] font-medium tabular-nums"
+                  className="text-[30px] font-medium tabular-nums"
                   style={{ fontFamily: "var(--font-display)", color: "var(--text)" }}
                 >
                   $3.85
@@ -379,35 +424,29 @@ export function CheckoutClient() {
               </div>
             </div>
 
-            <ul className="space-y-2.5 py-4">
-              {[
-                "1 license key valid on up to 2 PCs",
-                "Lifetime v1.x updates included",
-                "Instant Craya-Setup.exe download",
-                "No monthly subscription or cloud lock-in",
-              ].map((item) => (
-                <li
+            <ul className="space-y-3 py-5 border-b" style={{ borderColor: "var(--line)" }}>
+              {PERKS.map((item, idx) => (
+                <motion.li
                   key={item}
+                  initial={reducedMotion ? false : { opacity: 0, x: 8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.3, delay: 0.18 + idx * 0.05, ease: EASE }}
                   className="flex items-center gap-2.5 text-[13.5px]"
                   style={{ color: "var(--text)" }}
                 >
                   <Check
                     className="w-4 h-4 shrink-0"
                     style={{ color: "var(--accent-text)" }}
-                    strokeWidth={1.7}
+                    strokeWidth={1.8}
                   />
                   <span>{item}</span>
-                </li>
+                </motion.li>
               ))}
             </ul>
 
             <div
-              className="rounded-[12px] border p-3.5 text-[12.5px] leading-relaxed flex items-start gap-2.5"
-              style={{
-                backgroundColor: "var(--surface-muted)",
-                borderColor: "var(--line)",
-                color: "var(--dim)",
-              }}
+              className="pt-4 text-[12.5px] leading-relaxed flex items-start gap-2.5"
+              style={{ color: "var(--dim)" }}
             >
               <ShieldCheck
                 className="w-4 h-4 shrink-0 mt-0.5"
@@ -415,12 +454,12 @@ export function CheckoutClient() {
                 strokeWidth={1.7}
               />
               <span>
-                After submitting, you are taken straight to your license key and installer
-                download page.
+                After clicking Buy now, you are taken straight to your license key and
+                installer download page.
               </span>
             </div>
-          </aside>
-        </motion.div>
+          </motion.aside>
+        </div>
       </main>
     </div>
   );
