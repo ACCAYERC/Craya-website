@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   ArrowUp,
@@ -11,9 +11,8 @@ import {
   KeyRound,
   Monitor,
   Plus,
-  X,
 } from "lucide-react";
-import { CrayaLogo, CrayaMark } from "./CrayaLogo";
+import { CrayaLogo } from "./CrayaLogo";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const TOTAL_SLOTS = 25;
@@ -105,52 +104,12 @@ function GitHubIcon({ className = "w-4 h-4" }: { className?: string }) {
 export function PricingAndFaq() {
   const reducedMotion = useReducedMotion();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [claimedSlots, setClaimedSlots] = useState(0);
-  const router = useRouter();
+  const [claimedSlots] = useState(0);
 
   const remainingSlots = Math.max(0, TOTAL_SLOTS - claimedSlots);
   const claimedPct = Math.round((claimedSlots / TOTAL_SLOTS) * 100);
   const isSoldOut = remainingSlots === 0;
   const activePrice = isSoldOut ? REGULAR_PRICE : LAUNCH_PRICE;
-
-  async function generateLicenseKey() {
-    setGenerating(true);
-    setError(null);
-    setGeneratedKey(null);
-
-    try {
-      const res = await fetch("/api/license/generate", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({}),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Failed to generate license key");
-      }
-
-      setGeneratedKey(data.licenseKey);
-      setClaimedSlots((c) => (c < TOTAL_SLOTS ? c + 1 : c));
-      setGenerating(false);
-
-      // Navigate to success page with the generated key
-      router.push(data.successUrl);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to generate license key"
-      );
-      setGenerating(false);
-    }
-  }
-
-  const [generating, setGenerating] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [generatedKey, setGeneratedKey] = useState<string | null>(null);
 
   return (
     <>
@@ -312,10 +271,9 @@ export function PricingAndFaq() {
           </ul>
 
           {/* Primary CTA */}
-          <button
-            type="button"
-            onClick={() => setModalOpen(true)}
-            className="group w-full h-11 px-4 rounded-[10px] text-[14px] font-medium flex items-center justify-center gap-2 transition-opacity hover:opacity-90 active:scale-[0.98] cursor-pointer"
+          <Link
+            href="/checkout"
+            className="group w-full h-11 px-4 rounded-[10px] text-[14px] font-medium no-underline flex items-center justify-center gap-2 transition-opacity hover:opacity-90 active:scale-[0.98]"
             style={{
               backgroundColor: "var(--btn-bg)",
               color: "var(--btn-text)",
@@ -326,7 +284,7 @@ export function PricingAndFaq() {
               className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
               strokeWidth={1.6}
             />
-          </button>
+          </Link>
 
           <p
             className="mt-3.5 text-[12px] leading-relaxed"
@@ -544,6 +502,13 @@ export function PricingAndFaq() {
                     {item.label}
                   </motion.a>
                 ))}
+                <Link
+                  href="/terms"
+                  className="no-underline transition-opacity hover:opacity-75"
+                  style={{ color: "var(--dim)" }}
+                >
+                  Terms
+                </Link>
               </nav>
 
               <div className="flex items-center gap-2">
@@ -602,137 +567,6 @@ export function PricingAndFaq() {
           </motion.div>
         </div>
       </motion.footer>
-
-      {/* Installer & License Modal */}
-      <AnimatePresence>
-        {modalOpen && (
-          <motion.div
-            initial={reducedMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18, ease: EASE }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="crayaModalTitle"
-          >
-            <motion.div
-              initial={reducedMotion ? false : { opacity: 0, y: 10, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={
-                reducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, y: 8, scale: 0.98 }
-              }
-              transition={{ duration: 0.22, ease: EASE }}
-              className="w-full max-w-[440px] rounded-[16px] border p-6 shadow-2xl"
-              style={{
-                backgroundColor: "var(--surface)",
-                borderColor: "var(--line)",
-                color: "var(--text)",
-              }}
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <CrayaMark size={36} />
-                  <div>
-                    <h3
-                      id="crayaModalTitle"
-                      className="text-[18px] font-medium"
-                      style={{ fontFamily: "var(--font-display)" }}
-                    >
-                      Craya for Windows · {activePrice}
-                    </h3>
-                    <p className="text-[13px]" style={{ color: "var(--dim)" }}>
-                      1 License Key · 2 PCs · Lifetime updates
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  aria-label="Close modal"
-                  onClick={() => setModalOpen(false)}
-                  className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer"
-                  style={{
-                    backgroundColor: "var(--surface-muted)",
-                    color: "var(--dim)",
-                  }}
-                >
-                  <X className="w-4 h-4" strokeWidth={1.5} />
-                </button>
-              </div>
-
-              <div
-                className="mt-5 rounded-[10px] border p-4 text-[13.5px] leading-relaxed"
-                style={{
-                  backgroundColor: "var(--surface-muted)",
-                  borderColor: "var(--line)",
-                  color: "var(--dim)",
-                }}
-              >
-                <p
-                  className="font-medium mb-1.5"
-                  style={{ color: "var(--text)" }}
-                >
-                  Before you install
-                </p>
-                <p>
-                  Connect your payment checkout URL here when publishing CRAYA.
-                  After purchase, you receive your 2-PC license key and{" "}
-                  <strong style={{ color: "var(--text)" }}>
-                    Craya-Setup.exe
-                  </strong>
-                  . If Windows SmartScreen appears on first launch, click{" "}
-                  <strong style={{ color: "var(--text)" }}>More info</strong>{" "}
-                  and{" "}
-                  <strong style={{ color: "var(--text)" }}>Run anyway</strong>
-                  .
-                </p>
-              </div>
-
-              {error && (
-                <p className="mt-3 text-[12.5px] text-rose-400">{error}</p>
-              )}
-
-              <div className="mt-5 flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => generateLicenseKey()}
-                  disabled={isSoldOut || generating}
-                  className="px-3.5 py-2 rounded-[8px] text-[13px] font-medium flex items-center justify-center gap-2 transition-opacity hover:opacity-90 active:scale-[0.98] cursor-pointer disabled:opacity-45"
-                  style={{
-                    backgroundColor: "var(--accent-soft)",
-                    color: "var(--accent-text)",
-                  }}
-                >
-                  {generating ? (
-                    <span className="flex items-center gap-2">
-                      <span className="w-4 h-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                      <span>Generating key</span>
-                    </span>
-                  ) : (
-                    <>
-                      <KeyRound className="w-3.5 h-3.5 me-1" strokeWidth={1.6} />
-                      <span>{isSoldOut ? "All 25 slots claimed" : "Generate License Key"}</span>
-                    </>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-[8px] text-[13px] font-medium border cursor-pointer"
-                  style={{
-                    borderColor: "var(--line)",
-                    color: "var(--text)",
-                  }}
-                >
-                  Close
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </>
   );
 }

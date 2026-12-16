@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   AnimatePresence,
   motion,
@@ -176,8 +177,8 @@ export default function HomePage() {
             </p>
 
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-              <a
-                href="#pricing"
+              <Link
+                href="/checkout"
                 className="group inline-flex items-center justify-center gap-2 h-12 px-7 rounded-full text-[14.5px] font-semibold no-underline bg-[#F8FAFC] text-[#0D0F12] hover:bg-white active:scale-[0.98] transition-[transform,background-color]"
               >
                 <span>Get Craya</span>
@@ -185,7 +186,7 @@ export default function HomePage() {
                   className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
                   strokeWidth={1.7}
                 />
-              </a>
+              </Link>
               <a
                 href="#demo"
                 className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full text-[14.5px] font-medium no-underline border border-white/25 bg-[#0D0F12]/55 backdrop-blur-md text-[#F8FAFC] hover:bg-[#0D0F12]/75 active:scale-[0.98] transition-[transform,background-color]"
