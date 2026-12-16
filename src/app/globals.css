@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+  --font-pixel: var(--font-pixelify), ui-monospace, monospace;
+}
+
+/* Deep midnight obsidian (#0D0F12) default dark theme + electric violet/purple accents */
+:root,
+html[data-theme="dark"] {
+  --bg: #0D0F12;
+  --surface: #13171D;
+  --surface-muted: #181D24;
+  --text: #F8FAFC;
+  --dim: #94A3B8;
+  --faint: #64748B;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --accent: #8B5CF6;
+  --accent-bright: #A78BFA;
+  --accent-soft: rgba(139, 92, 246, 0.16);
+  --accent-text: #A78BFA;
+  --btn-bg: #7C3AED;
+  --btn-text: #FFFFFF;
+  --nav-bg: rgba(19, 23, 29, 0.88);
+  --keycap-bg: #181D24;
+  --keycap-border: rgba(255, 255, 255, 0.14);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 48px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  --bg: #F8FAFC;
+  --surface: rgba(255, 255, 255, 0.9);
+  --surface-muted: #F1F5F9;
+  --text: #0F172A;
+  --dim: #475569;
+  --faint: #64748B;
+  --line: rgba(15, 23, 42, 0.09);
+  --line-strong: rgba(15, 23, 42, 0.16);
+  --accent: #7C3AED;
+  --accent-bright: #7C3AED;
+  --accent-soft: rgba(124, 58, 237, 0.12);
+  --accent-text: #6D28D9;
+  --btn-bg: #0F172A;
+  --btn-text: #F8FAFC;
+  --nav-bg: rgba(255, 255, 255, 0.86);
+  --keycap-bg: #FFFFFF;
+  --keycap-border: rgba(15, 23, 42, 0.16);
+  --shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.05), 0 12px 32px rgba(15, 23, 42, 0.07);
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::selection {
+  background: rgba(139, 92, 246, 0.3);
+  color: #F8FAFC;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 3px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature tactile keycap styling */
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid var(--keycap-border);
+  box-shadow: 0 1.5px 0 var(--keycap-border);
+  background-color: var(--keycap-bg);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

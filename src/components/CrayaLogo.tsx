@@ -1,0 +1,42 @@
+import React from "react";
+import Image from "next/image";
+
+interface CrayaLogoProps {
+  size?: number;
+  showWordmark?: boolean;
+  className?: string;
+}
+
+export function CrayaMark({ size = 24 }: { size?: number }) {
+  return (
+    <Image
+      src="/craya-logo.png"
+      alt="Craya logo"
+      width={size}
+      height={size}
+      unoptimized
+      className="shrink-0 object-contain select-none"
+    />
+  );
+}
+
+export function CrayaLogo({
+  size = 24,
+  showWordmark = true,
+  className = "",
+}: CrayaLogoProps) {
+  return (
+    <span className={`inline-flex items-center gap-2.5 ${className}`}>
+      <CrayaMark size={size} />
+      {showWordmark && (
+        <span
+          className="text-[18px] tracking-[-0.03em] font-bold leading-none select-none"
+          style={{ fontFamily: "var(--font-pixel)" }}
+        >
+          <span style={{ color: "var(--accent-text)" }}>Cra</span>
+          <span style={{ color: "var(--text)" }}>ya</span>
+        </span>
+      )}
+    </span>
+  );
+}
