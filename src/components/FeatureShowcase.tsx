@@ -93,7 +93,7 @@ function VideoDemoFrame({
           setPlaying(false);
         }
       },
-      { rootMargin: "250px 0px" }
+      { threshold: 0.05 }
     );
     observer.observe(container);
     return () => observer.disconnect();

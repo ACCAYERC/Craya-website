@@ -76,7 +76,7 @@ export default function HomePage() {
               fill
               priority
               fetchPriority="high"
-              quality={95}
+              quality={85}
               sizes="100vw"
               className="object-cover object-center"
             />

@@ -13,5 +13,5 @@ CRAYA is a lightweight Windows notch HUD built with Tauri and Rust. Hover, click
 - **Smart Insomnia, System Monitor & Downloads**: Screen wake-lock, live CPU/GPU/RAM gauges, and recent download access.
 
 ## Links
-- Home: https://craya-website.vercel.app/
-- Source: https://github.com/ACCAYERC/Craya-website
+- [Craya Website](https://craya-website.vercel.app/): Interactive showcase, live demos, and license portal.
+- [GitHub Repository](https://github.com/ACCAYERC/Craya-website): Source code for the Craya web storefront.
