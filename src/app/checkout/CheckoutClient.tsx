@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Script from "next/script";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
@@ -18,6 +19,39 @@ import { CrayaLogo, CrayaMark } from "../../components/CrayaLogo";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ORDER_AMOUNT_PAISE = 32500; // ₹325 (~$3.85 launch price)
+const ORDER_CURRENCY = "INR";
+
+interface RazorpayPaymentResponse {
+  razorpay_payment_id: string;
+  razorpay_order_id: string;
+  razorpay_signature: string;
+}
+
+interface RazorpayFailureResponse {
+  error?: {
+    description?: string;
+    reason?: string;
+  };
+}
+
+interface RazorpayInstance {
+  open: () => void;
+  on: (
+    event: "payment.failed",
+    handler: (response: RazorpayFailureResponse) => void
+  ) => void;
+}
+
+interface RazorpayConstructor {
+  new (options: Record<string, unknown>): RazorpayInstance;
+}
+
+declare global {
+  interface Window {
+    Razorpay?: RazorpayConstructor;
+  }
+}
 
 const PERKS = [
   "1 license key valid on up to 2 PCs",
@@ -63,25 +97,132 @@ export function CheckoutClient() {
     setSubmitting(true);
 
     try {
-      const res = await fetch("/api/license/generate", {
+      const publicKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.trim();
+      if (!publicKey) {
+        throw new Error("Razorpay public key is not configured.");
+      }
+
+      if (typeof window === "undefined" || !window.Razorpay) {
+        throw new Error(
+          "Payment gateway is still loading. Please try again in a moment."
+        );
+      }
+
+      // Step 1: Create order on the backend
+      const orderRes = await fetch("/api/create-order", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: trimmedName,
-          email: trimmedEmail,
-          acceptedTerms: true,
+          amount: ORDER_AMOUNT_PAISE,
+          currency: ORDER_CURRENCY,
+          receipt: `craya_${Date.now()}`,
         }),
       });
 
-      const data = await res.json();
+      const orderData = (await orderRes.json()) as {
+        ok?: boolean;
+        order_id?: string;
+        amount?: number;
+        currency?: string;
+        error?: string;
+      };
 
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Failed to complete checkout.");
+      if (!orderRes.ok || !orderData.ok || !orderData.order_id) {
+        throw new Error(orderData.error || "Failed to create payment order.");
       }
 
-      router.push(data.successUrl);
+      // Step 2: Open Razorpay Standard Checkout modal
+      const rzp = new window.Razorpay({
+        key: publicKey,
+        amount: orderData.amount ?? ORDER_AMOUNT_PAISE,
+        currency: orderData.currency ?? ORDER_CURRENCY,
+        name: "Craya",
+        description: "Craya for Windows · 2-PC Lifetime License",
+        order_id: orderData.order_id,
+        prefill: {
+          name: trimmedName,
+          email: trimmedEmail,
+        },
+        theme: {
+          color: "#7C3AED",
+        },
+        modal: {
+          ondismiss: () => {
+            setSubmitting(false);
+            setError("Payment cancelled. You have not been charged.");
+          },
+        },
+        handler: async (response: RazorpayPaymentResponse) => {
+          try {
+            // Step 3: Verify payment signature on the backend
+            const verifyRes = await fetch("/api/verify-payment", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              }),
+            });
+
+            const verifyData = (await verifyRes.json()) as {
+              ok?: boolean;
+              verified?: boolean;
+              error?: string;
+            };
+
+            if (!verifyRes.ok || !verifyData.ok || !verifyData.verified) {
+              throw new Error(
+                verifyData.error || "Payment signature verification failed."
+              );
+            }
+
+            // Issue the 2-PC license key after payment verification succeeds
+            const licRes = await fetch("/api/license/generate", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                name: trimmedName,
+                email: trimmedEmail,
+                acceptedTerms: true,
+              }),
+            });
+
+            const licData = (await licRes.json()) as {
+              ok?: boolean;
+              successUrl?: string;
+              error?: string;
+            };
+
+            if (!licRes.ok || !licData.ok || !licData.successUrl) {
+              throw new Error(
+                licData.error ||
+                  "Payment verified, but failed to generate license key."
+              );
+            }
+
+            router.push(licData.successUrl);
+          } catch (verifyErr) {
+            setError(
+              verifyErr instanceof Error
+                ? verifyErr.message
+                : "Could not verify payment."
+            );
+            setSubmitting(false);
+          }
+        },
+      });
+
+      rzp.on("payment.failed", (failure: RazorpayFailureResponse) => {
+        setError(
+          failure.error?.description ||
+            failure.error?.reason ||
+            "Payment failed. Please try again."
+        );
+        setSubmitting(false);
+      });
+
+      rzp.open();
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to complete checkout."
@@ -95,6 +236,10 @@ export function CheckoutClient() {
       className="min-h-screen flex flex-col px-5 sm:px-6 py-8 sm:py-12 relative overflow-x-clip"
       style={{ backgroundColor: "var(--bg)", color: "var(--text)" }}
     >
+      <Script
+        src="https://checkout.razorpay.com/v1/checkout.js"
+        strategy="afterInteractive"
+      />
       {/* Subtle Ambient Accent Glow */}
       <motion.div
         aria-hidden="true"

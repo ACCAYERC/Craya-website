@@ -78,7 +78,7 @@ export function SuccessClient({
           });
         }
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       active = false;
     };
@@ -106,6 +106,7 @@ export function SuccessClient({
       "Plan:        2-PC Lifetime License (v1.x updates included)",
       "",
       "Quick Setup:",
+      "1. Install and open Craya-Setup.exe on Windows 10 or 11 (x64).",
       "1. Install and open CRAYA_1.0.1_x64-setup.exe on Windows 10 or 11 (x64).",
       "2. Paste your license key above when prompted.",
       "3. Press Alt + Space or Shift shortcuts to open the notch anytime.",
@@ -275,6 +276,8 @@ export function SuccessClient({
               {hasDownloadUrl ? (
                 <motion.a
                   href={downloadUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   download="CRAYA_1.0.1_x64-setup.exe"
                   whileHover={reducedMotion ? { y: 0 } : { y: -1 }}
                   whileTap={reducedMotion ? { scale: 1 } : { scale: 0.985 }}
@@ -287,6 +290,7 @@ export function SuccessClient({
                   }}
                 >
                   <Download className="w-4 h-4" strokeWidth={1.8} />
+                  <span>Download Craya-Setup.exe</span>
                   <span>Download CRAYA_1.0.1_x64-setup.exe (10.5 MB)</span>
                 </motion.a>
               ) : (
