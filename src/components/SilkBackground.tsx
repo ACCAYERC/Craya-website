@@ -201,13 +201,13 @@ export function SilkBackground({ theme }: SilkBackgroundProps) {
         </motion.svg>
       </motion.div>
 
-      {/* Soft diffuser veil */}
+      {/* Soft diffuser veil (gradient instead of full-screen backdrop-blur for smooth 60fps scrolling) */}
       <div
-        className="absolute inset-0 backdrop-blur-[54px]"
+        className="absolute inset-0"
         style={{
-          backgroundColor: isLight
-            ? "rgba(248, 250, 252, 0.32)"
-            : "rgba(13, 15, 18, 0.45)",
+          background: isLight
+            ? "radial-gradient(ellipse 80% 70% at 50% 40%, rgba(248, 250, 252, 0.25) 0%, rgba(248, 250, 252, 0.55) 100%)"
+            : "radial-gradient(ellipse 80% 70% at 50% 40%, rgba(13, 15, 18, 0.35) 0%, rgba(13, 15, 18, 0.72) 100%)",
         }}
       />
     </div>
