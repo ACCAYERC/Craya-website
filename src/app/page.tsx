@@ -3,14 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { Navbar } from "../components/Navbar";
 import { SilkBackground } from "../components/SilkBackground";
@@ -27,11 +20,6 @@ export default function HomePage() {
   const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [wordIndex, setWordIndex] = useState(0);
   const reducedMotion = useReducedMotion();
-
-  const { scrollY } = useScroll();
-  const smoothY = useSpring(scrollY, { stiffness: 120, damping: 24 });
-  const heroBgScale = useTransform(smoothY, [0, 600], [1, 1.06]);
-  const heroCopyY = useTransform(smoothY, [0, 500], [0, -24]);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -65,11 +53,10 @@ export default function HomePage() {
           id="top"
           className="relative min-h-[100svh] flex flex-col justify-between overflow-hidden pt-28 pb-6 sm:pb-8 px-5 sm:px-6"
         >
-          {/* Full-bleed remastered 4K coastal background */}
-          <motion.div
+          {/* Full-bleed 4K coastal background */}
+          <div
             aria-hidden="true"
-            style={reducedMotion ? {} : { scale: heroBgScale }}
-            className="pointer-events-none absolute inset-0 -z-0 origin-center"
+            className="pointer-events-none absolute inset-0 -z-0"
           >
             <Image
               src="/hero-wallpaper-4k.jpg"
@@ -99,16 +86,13 @@ export default function HomePage() {
                     : "linear-gradient(180deg, rgba(13, 15, 18, 0.52) 0%, transparent 22%, transparent 72%, rgba(13, 15, 18, 0.65) 100%)",
               }}
             />
-          </motion.div>
+          </div>
 
           {/* Top spacer so centered block sits at optical middle */}
           <div className="h-4 sm:h-8" aria-hidden="true" />
 
           {/* Centered Hero Content — keep LCP headline visible immediately on SSR */}
-          <motion.div
-            style={reducedMotion ? {} : { y: heroCopyY }}
-            className="relative z-10 max-w-[860px] mx-auto text-center my-auto py-8"
-          >
+          <div className="relative z-10 max-w-[860px] mx-auto text-center my-auto py-8">
             <div>
               <h1
                 className="text-[38px] sm:text-[56px] lg:text-[68px] font-medium tracking-[-0.03em] leading-[1.05] text-[#F8FAFC]"
@@ -169,38 +153,39 @@ export default function HomePage() {
                 <kbd className="keycap !bg-[#181D24] !text-[#F8FAFC] !border-white/20">
                   Win
                 </kbd>
+                <span className="text-[12px] text-[#94A3B8]">+</span>
                 <kbd className="keycap !bg-[#181D24] !text-[#F8FAFC] !border-white/20">
                   `
                 </kbd>
               </span>
-              .
             </p>
 
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/checkout"
                 className="group inline-flex items-center justify-center gap-2 h-12 px-7 rounded-full text-[14.5px] font-semibold no-underline bg-[#F8FAFC] text-[#0D0F12] hover:bg-white active:scale-[0.98] transition-[transform,background-color]"
+                style={{ boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.75)" }}
               >
                 <span>Get Craya</span>
                 <ArrowRight
-                  className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
-                  strokeWidth={1.7}
+                  className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                  strokeWidth={1.5}
                 />
               </Link>
               <a
                 href="#demo"
-                className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full text-[14.5px] font-medium no-underline border border-white/25 bg-[#0D0F12]/55 backdrop-blur-md text-[#F8FAFC] hover:bg-[#0D0F12]/75 active:scale-[0.98] transition-[transform,background-color]"
+                className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full text-[14.5px] font-medium no-underline border border-white/20 bg-[#0D0F12]/70 text-[#F8FAFC] hover:bg-[#13171D] hover:border-white/30 active:scale-[0.98] transition-[transform,background-color,border-color]"
               >
                 <span>Try the notch</span>
-                <ArrowDown className="w-4 h-4" strokeWidth={1.6} />
+                <ArrowDown className="w-4 h-4" strokeWidth={1.5} />
               </a>
             </div>
 
-            <p className="mt-4 text-[13px] text-[#CBD5E1]">
+            <p className="mt-4 text-[13px] tabular-nums text-[#CBD5E1]">
               Version 1.3.0 · $5.50 one-time · 1 license key (2 PCs) · Lifetime
               updates
             </p>
-          </motion.div>
+          </div>
 
           {/* Bottom-Edge Meta Strip */}
           <div className="relative z-10 max-w-[1280px] w-full mx-auto flex flex-wrap items-center justify-between gap-4 pt-4 text-[12px] font-mono text-[#CBD5E1]">
@@ -222,7 +207,7 @@ export default function HomePage() {
               className="inline-flex items-center gap-1.5 no-underline text-[#E2E8F0] hover:text-white transition-colors"
             >
               <span>Try it right here</span>
-              <ArrowDown className="w-3.5 h-3.5" strokeWidth={1.6} />
+              <ArrowDown className="w-3.5 h-3.5" strokeWidth={1.5} />
             </a>
           </div>
         </section>
