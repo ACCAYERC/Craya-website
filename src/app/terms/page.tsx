@@ -7,54 +7,93 @@ import { CrayaLogo } from "../../components/CrayaLogo";
 export const metadata: Metadata = {
   title: "Craya | Terms & Conditions",
   description:
-    "License terms, 2-PC activation limits, and email accuracy policy for Craya for Windows.",
+    "Terms covering how you can use CRAYA, including the desktop app and the craya.space website.",
 };
 
 interface TermSection {
   id: string;
   num: string;
   title: string;
-  highlight?: boolean;
-  body: string[];
+  bullets: React.ReactNode[];
 }
+
+const inlineCode =
+  "font-mono text-[13px] px-1.5 py-0.5 rounded-[4px] border border-[var(--line)] bg-[var(--surface-muted)] text-[var(--text)]";
 
 const SECTIONS: TermSection[] = [
   {
-    id: "license-grant",
+    id: "license-limit",
     num: "01",
-    title: "License grant and 2-PC activation limit",
-    body: [
-      "Each CRAYA purchase issues one unique license key (CRYA-XXXX-XXXX-XXXX) valid for personal or commercial use on up to 2 distinct Windows 10 or Windows 11 (x64) PCs.",
-      "Re-installing Windows or re-activating CRAYA on an already registered machineId does not consume an extra slot. Sharing, publishing, or reselling license keys—or exceeding the 2-PC limit through automated abuse—will result in permanent key revocation.",
+    title: "License & PC limit",
+    bullets: [
+      <>
+        Each license gives you a personal, non-exclusive right to run CRAYA on
+        up to <span className="font-medium text-[var(--text)]">2 PCs</span> at a
+        time, tied to a hashed machine ID (
+        <code className={inlineCode}>machine_id</code>).
+      </>,
+      "Re-activating on the same PC does not burn an extra slot. If you switch computers, deactivate the old one in settings or reach out to support.",
+      "Do not share, resell, rent, or publicize your license key.",
     ],
   },
   {
-    id: "email-accuracy",
+    id: "acceptable-use",
     num: "02",
-    title: "Email accuracy and wrong email consequences",
-    highlight: true,
-    body: [
-      "You are solely responsible for entering a valid, accurate email address that you own and can access during checkout.",
-      "Permanent loss of key recovery: Your license key, purchase record, and future recovery or update notices are bound to the email address submitted at checkout. If you enter an incorrect, misspelled, or inaccessible email address, CRAYA cannot verify ownership or resend lost keys later.",
-      "Risk of third-party exposure: If the mistyped email address belongs to another person, your license details or future recovery access may be delivered to that third party. Any PC slots activated by an unauthorized recipient count toward your 2-PC maximum.",
-      "No automatic refund or free replacement: Once a license key is generated and issued at checkout, CRAYA is not liable for keys bound to a mistyped email address. Replacement keys or refunds are not automatically granted for user-entered email errors.",
+    title: "What you can and cannot do",
+    bullets: [
+      "You may use CRAYA for personal or internal work on your own devices.",
+      "You may not reverse-engineer, decompile, crack, or bypass license checks except where local law explicitly allows it.",
+      "You may not use CRAYA or its local ports/bridges for unlawful activity or to interfere with other people's systems.",
     ],
   },
   {
-    id: "updates",
+    id: "payments-refunds",
     num: "03",
-    title: "Lifetime updates and installer usage",
-    body: [
-      "A one-time license includes lifetime updates to CRAYA v1.x releases without recurring monthly subscriptions. CRAYA runs locally on Windows using Tauri and Rust; no ongoing cloud account is required after activation.",
-      "If payment fraud, unauthorized disputes, or chargebacks occur, the associated license key will be revoked immediately across all activated machines.",
+    title: "Payments, keys & refunds",
+    bullets: [
+      <>
+        Prices shown on <code className={inlineCode}>craya.space</code>{" "}
+        (including any launch offers) are final at checkout unless stated
+        otherwise.
+      </>,
+      "License keys are delivered after payment verification; keep your key safe.",
+      "Refund requests are handled case by case—email [Insert Support Email] with your order details.",
     ],
   },
   {
-    id: "privacy",
+    id: "ownership",
     num: "04",
-    title: "Privacy and local data",
-    body: [
-      "Checkout collects only your name and email address for license attribution and support verification. Inside the CRAYA desktop app, agent hooks, call detection, clipboard history, and Drop Shelf LAN transfers stay local to your PC.",
+    title: "Ownership",
+    bullets: [
+      "CRAYA's code, UI, branding, and assets belong to the maker of CRAYA.",
+      "Your files, clipboard items, notes, and transfers remain yours.",
+    ],
+  },
+  {
+    id: "third-party-updates",
+    num: "05",
+    title: "Third-party services & updates",
+    bullets: [
+      "Optional features (weather, lyrics, translation, licensing) rely on outside services that can change or go down without notice.",
+      "Updates may fix bugs, change features, or adjust compatibility with Windows and third-party apps.",
+    ],
+  },
+  {
+    id: "warranty-liability",
+    num: "06",
+    title: "No warranty & liability limit",
+    bullets: [
+      'CRAYA is provided "as is," without guarantees that it will be bug-free, uninterrupted, or compatible with every media player, game, or agent hook.',
+      "To the fullest extent allowed by law, we are not liable for lost data, downtime, missed calls, or indirect damages from using the app.",
+    ],
+  },
+  {
+    id: "suspension-changes",
+    num: "07",
+    title: "Suspension & changes",
+    bullets: [
+      "We can suspend or revoke a license key if it is abused, leaked, or tied to chargebacks/fraud.",
+      "We may update these terms from time to time and post the new effective date on this page.",
     ],
   },
 ];
@@ -113,14 +152,17 @@ export default function TermsPage() {
               className="mt-2 text-[32px] sm:text-[36px] font-medium tracking-[-0.025em] leading-[1.12]"
               style={{ fontFamily: "var(--font-display)", color: "var(--text)" }}
             >
-              Craya License Terms
+              Terms and Conditions
             </h1>
             <p
               className="mt-3 text-[14.5px] leading-[1.6]"
               style={{ color: "var(--dim)" }}
             >
-              Plain-English rules covering your Craya license key, 2-PC
-              activations, and checkout email accuracy.
+              These terms cover how you can use{" "}
+              <span className="font-medium text-[var(--text)]">CRAYA</span>{" "}
+              (including the desktop app and the{" "}
+              <code className={inlineCode}>craya.space</code> website). By
+              installing or activating CRAYA, you agree to them.
             </p>
 
             <dl
@@ -137,9 +179,9 @@ export default function TermsPage() {
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <dt style={{ color: "var(--faint)" }}>License scope</dt>
+                <dt style={{ color: "var(--faint)" }}>Contact</dt>
                 <dd className="font-mono" style={{ color: "var(--dim)" }}>
-                  1 key &middot; 2 PCs
+                  [Insert Support Email]
                 </dd>
               </div>
             </dl>
@@ -159,11 +201,7 @@ export default function TermsPage() {
                     >
                       <span
                         className="font-mono text-[12px] tabular-nums shrink-0"
-                        style={{
-                          color: section.highlight
-                            ? "#FBBF24"
-                            : "var(--faint)",
-                        }}
+                        style={{ color: "var(--faint)" }}
                       >
                         {section.num}
                       </span>
@@ -189,11 +227,7 @@ export default function TermsPage() {
                 <div className="flex items-baseline gap-3 mb-4">
                   <span
                     className="font-mono text-[12px] tabular-nums shrink-0"
-                    style={{
-                      color: section.highlight
-                        ? "#FBBF24"
-                        : "var(--accent-text)",
-                    }}
+                    style={{ color: "var(--accent-text)" }}
                   >
                     {section.num}
                   </span>
@@ -209,16 +243,14 @@ export default function TermsPage() {
                 </div>
 
                 <div
-                  className={`pl-7 space-y-4 text-[15px] leading-[1.7] max-w-[64ch] ${
-                    section.highlight
-                      ? "ml-1 border-l-2 border-amber-400/70 pl-5"
-                      : ""
-                  }`}
+                  className="pl-7 space-y-4 text-[15px] leading-[1.7] max-w-[64ch]"
                   style={{ color: "var(--dim)" }}
                 >
-                  {section.body.map((paragraph) => (
-                    <p key={paragraph}>{paragraph}</p>
-                  ))}
+                  <ul className="space-y-2.5 list-disc pl-5 marker:text-[var(--faint)]">
+                    {section.bullets.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
+                  </ul>
                 </div>
               </section>
             ))}
