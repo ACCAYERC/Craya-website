@@ -13,84 +13,123 @@ interface NavbarProps {
 }
 
 const navLinks = [
-  { label: "Demo", href: "#demo" },
-  { label: "Features", href: "#features" },
-  { label: "More", href: "#more" },
-  { label: "Pricing", href: "#pricing" },
-  { label: "FAQ", href: "#faq" },
+  { label: "Demo", href: "#demo", id: "demo" },
+  { label: "Features", href: "#features", id: "features" },
+  { label: "More", href: "#more", id: "more" },
+  { label: "Pricing", href: "#pricing", id: "pricing" },
+  { label: "FAQ", href: "#faq", id: "faq" },
 ];
 
 export function Navbar({ theme, onToggleTheme }: NavbarProps) {
   const reducedMotion = useReducedMotion();
   const [compact, setCompact] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeId, setActiveId] = useState<string>("");
 
   useEffect(() => {
     const onScroll = () => {
-      setCompact(window.scrollY > 36);
+      setCompact(window.scrollY > 40);
+      if (window.scrollY < 260) {
+        setActiveId("");
+      }
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    const sections = navLinks
+      .map((link) => document.getElementById(link.id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        const top = visible[0]?.target?.id;
+        if (top) setActiveId(top);
+      },
+      { rootMargin: "-25% 0px -55% 0px", threshold: [0.1, 0.25, 0.5] }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <motion.header
       initial={false}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: EASE }}
-      className="fixed top-3 left-0 right-0 z-50 px-4 sm:px-6 pointer-events-none"
+      transition={{ duration: 0.3, ease: EASE }}
+      className="fixed top-4 left-0 right-0 z-50 px-4 sm:px-6 pointer-events-none"
     >
       <div
-        className={`pointer-events-auto mx-auto flex items-center justify-between gap-4 rounded-full border backdrop-blur-xl transition-[max-width,padding,box-shadow,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`pointer-events-auto mx-auto flex items-center justify-between gap-4 rounded-full border backdrop-blur-md transition-[max-width,padding,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           compact
-            ? "max-w-[920px] py-1.5 pl-4 pr-2"
+            ? "max-w-[860px] py-1.5 pl-4 pr-1.5"
             : "max-w-[1120px] py-2 pl-4 pr-2"
         }`}
         style={{
           backgroundColor: "var(--nav-bg)",
-          borderColor: "var(--line)",
-          boxShadow: "var(--shadow-soft)",
+          borderColor: compact ? "var(--line-strong)" : "var(--line)",
+          boxShadow:
+            "inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--shadow-soft)",
         }}
       >
         <a
           href="#top"
-          className="flex items-center rounded-full py-1 px-1 no-underline"
+          onClick={() => setActiveId("")}
+          className="flex items-center rounded-full py-1 px-1 no-underline shrink-0"
           aria-label="Craya home"
         >
-          <CrayaLogo size={24} priority />
+          <CrayaLogo size={22} priority />
         </a>
 
         <nav
-          className="hidden md:flex items-center gap-1 ml-auto"
+          className="hidden md:flex items-center gap-0.5 ml-auto"
           aria-label="Main navigation"
         >
-          {navLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="px-3.5 py-2 rounded-full text-[13.5px] font-normal transition-colors no-underline"
-              style={{ color: "var(--dim)" }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.color = "var(--text)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.color = "var(--dim)";
-              }}
-            >
-              {link.label}
-            </a>
-          ))}
+          {navLinks.map((link) => {
+            const active = activeId === link.id;
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={() => setActiveId(link.id)}
+                className="relative px-3.5 py-1.5 rounded-full text-[13.5px] font-medium no-underline transition-colors hover:text-[var(--text)]"
+                style={{ color: active ? "var(--text)" : "var(--dim)" }}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="navActivePill"
+                    transition={{ duration: 0.22, ease: EASE }}
+                    className="absolute inset-0 rounded-full border"
+                    style={{
+                      backgroundColor: "var(--surface-muted)",
+                      borderColor: "var(--line)",
+                    }}
+                  />
+                )}
+                <span className="relative z-10">{link.label}</span>
+              </a>
+            );
+          })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onToggleTheme}
             aria-label={
-              theme === "light" ? "Switch to dark theme" : "Switch to light theme"
+              theme === "light"
+                ? "Switch to dark theme"
+                : "Switch to light theme"
             }
-            className="w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer active:scale-[0.96]"
+            className="w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer hover:text-[var(--text)] hover:border-[var(--line-strong)] active:scale-[0.97]"
             style={{
               borderColor: "var(--line)",
               backgroundColor: "var(--surface)",
@@ -110,6 +149,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
             style={{
               backgroundColor: "var(--btn-bg)",
               color: "var(--btn-text)",
+              boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.16)",
             }}
           >
             Get for Windows
@@ -139,36 +179,47 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: -8, scale: 0.98 }}
+            initial={reducedMotion ? false : { opacity: 0, y: -6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={
               reducedMotion
                 ? { opacity: 0 }
-                : { opacity: 0, y: -6, scale: 0.98 }
+                : { opacity: 0, y: -4, scale: 0.98 }
             }
             transition={{ duration: 0.18, ease: EASE }}
-            className="pointer-events-auto md:hidden mx-auto mt-2 max-w-[1120px] rounded-[16px] border p-3 shadow-lg"
+            className="pointer-events-auto md:hidden mx-auto mt-2 max-w-[1120px] rounded-[16px] border p-2 shadow-lg"
             style={{
               backgroundColor: "var(--surface)",
-              borderColor: "var(--line)",
+              borderColor: "var(--line-strong)",
             }}
           >
-            <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
-              {navLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="px-3 py-2.5 rounded-[10px] text-[14px] font-normal no-underline"
-                  style={{ color: "var(--text)" }}
-                >
-                  {link.label}
-                </a>
-              ))}
+            <nav className="flex flex-col gap-0.5" aria-label="Mobile navigation">
+              {navLinks.map((link) => {
+                const active = activeId === link.id;
+                return (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => {
+                      setActiveId(link.id);
+                      setMobileOpen(false);
+                    }}
+                    className="px-3.5 py-2.5 rounded-[8px] text-[14px] font-medium no-underline transition-colors"
+                    style={{
+                      color: active ? "var(--text)" : "var(--dim)",
+                      backgroundColor: active
+                        ? "var(--surface-muted)"
+                        : "transparent",
+                    }}
+                  >
+                    {link.label}
+                  </a>
+                );
+              })}
               <a
                 href="#pricing"
                 onClick={() => setMobileOpen(false)}
-                className="mt-1 inline-flex items-center justify-center h-10 rounded-full px-4 text-[13.5px] font-medium no-underline"
+                className="mt-1.5 inline-flex items-center justify-center h-10 rounded-[10px] px-4 text-[13.5px] font-medium no-underline"
                 style={{
                   backgroundColor: "var(--btn-bg)",
                   color: "var(--btn-text)",
