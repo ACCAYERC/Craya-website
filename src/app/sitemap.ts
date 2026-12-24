@@ -14,5 +14,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.6,
     },
+    {
+      url: "https://craya-website.vercel.app/privacy",
+      lastModified: new Date("2026-12-24"),
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
   ];
 }
