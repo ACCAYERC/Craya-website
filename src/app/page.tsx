@@ -51,7 +51,7 @@ export default function HomePage() {
         {/* Full-Bleed Scene Hero — lets the coastal illustration breathe above the editorial lockup */}
         <section
           id="top"
-          className="relative min-h-[100svh] flex flex-col justify-end overflow-hidden pt-24 pb-10 sm:pb-14 px-5 sm:px-6"
+          className="relative min-h-[100svh] flex flex-col justify-end overflow-hidden pt-20 pb-4 sm:pb-6 px-5 sm:px-6"
         >
           {/* Full-bleed 4K coastal background */}
           <div
@@ -74,15 +74,15 @@ export default function HomePage() {
               style={{
                 background:
                   theme === "dark"
-                    ? "linear-gradient(180deg, rgba(13, 15, 18, 0.36) 0%, rgba(13, 15, 18, 0.14) 36%, rgba(13, 15, 18, 0.78) 72%, #0D0F12 100%)"
-                    : "linear-gradient(180deg, rgba(13, 15, 18, 0.34) 0%, rgba(13, 15, 18, 0.14) 36%, rgba(13, 15, 18, 0.76) 72%, rgba(13, 15, 18, 0.94) 100%)",
+                    ? "linear-gradient(180deg, rgba(13, 15, 18, 0.28) 0%, rgba(13, 15, 18, 0.08) 46%, rgba(13, 15, 18, 0.80) 78%, #0D0F12 100%)"
+                    : "linear-gradient(180deg, rgba(13, 15, 18, 0.28) 0%, rgba(13, 15, 18, 0.08) 46%, rgba(13, 15, 18, 0.78) 78%, rgba(13, 15, 18, 0.94) 100%)",
               }}
             />
           </div>
 
           {/* Bottom-Aligned Asymmetric Lockup (no centered SaaS template stack) */}
           <div className="relative z-10 max-w-[1120px] w-full mx-auto">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end pb-8 border-b border-white/15">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end pb-5 border-b border-white/15">
               {/* Left: Display headline + concise description */}
               <div className="lg:col-span-8">
                 <h1
@@ -179,7 +179,7 @@ export default function HomePage() {
             </div>
 
             {/* Quiet Hairline Meta Footer Row */}
-            <div className="pt-4 flex flex-wrap items-center justify-between gap-4 text-[12.5px] font-mono tabular-nums text-[#94A3B8]">
+            <div className="pt-3 flex flex-wrap items-center justify-between gap-4 text-[12.5px] font-mono tabular-nums text-[#94A3B8]">
               <div className="inline-flex items-center gap-2">
                 <span
                   className="inline-grid grid-cols-2 gap-[1.5px] w-3 h-3"
