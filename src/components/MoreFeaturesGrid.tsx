@@ -12,8 +12,8 @@ import {
   Download,
   FolderUp,
   Languages,
-  Layers,
   LayoutGrid,
+  Maximize2,
   Moon,
   Timer,
   X,
@@ -29,7 +29,6 @@ interface ShowcaseItem {
   src: string;
   alt: string;
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
-  desktopSpan: string;
 }
 
 const SHOWCASE_ITEMS: ShowcaseItem[] = [
@@ -42,7 +41,6 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     src: "/more/overview-hud.jpg",
     alt: "Craya Overview HUD floating over a desktop screen with media controls, local clock, quick toggles, and system stats",
     icon: LayoutGrid,
-    desktopSpan: "lg:col-span-4",
   },
   {
     id: "insomnia",
@@ -53,7 +51,6 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     src: "/more/smart-insomnia.jpg",
     alt: "Craya Smart Insomnia panel showing duration presets, screen unlock toggle, AI agent auto-wake, and battery saver power slider",
     icon: Moon,
-    desktopSpan: "lg:col-span-2",
   },
   {
     id: "system",
@@ -64,7 +61,6 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     src: "/more/system-monitor.jpg",
     alt: "Craya System Monitor displaying circular CPU, GPU, and memory gauges next to top running processes",
     icon: Cpu,
-    desktopSpan: "lg:col-span-2",
   },
   {
     id: "timer",
@@ -75,18 +71,6 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     src: "/more/focus-timer.jpg",
     alt: "Craya Focus Timer featuring an interactive 25-minute ring, duration presets, start button, and daily session count",
     icon: Timer,
-    desktopSpan: "lg:col-span-2",
-  },
-  {
-    id: "calendar",
-    tag: "Calendar",
-    title: "Plan your day right from the top bar",
-    description:
-      "Browse the monthly calendar, add timed tasks with reminders, and check off today's schedule without opening a separate planner.",
-    src: "/more/calendar-tasks.jpg",
-    alt: "Craya Calendar view showing December 2026 dates alongside daily tasks and reminder controls",
-    icon: Calendar,
-    desktopSpan: "lg:col-span-2",
   },
   {
     id: "dropshelf",
@@ -97,7 +81,16 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     src: "/more/drop-shelf.jpg",
     alt: "Craya Drop Shelf showing a local Wi-Fi QR code scanner, transfer instructions, and copy link button",
     icon: FolderUp,
-    desktopSpan: "lg:col-span-3",
+  },
+  {
+    id: "calendar",
+    tag: "Calendar",
+    title: "Plan your day right from the top bar",
+    description:
+      "Browse the monthly calendar, add timed tasks with reminders, and check off today's schedule without opening a separate planner.",
+    src: "/more/calendar-tasks.jpg",
+    alt: "Craya Calendar view showing December 2026 dates alongside daily tasks and reminder controls",
+    icon: Calendar,
   },
   {
     id: "translate",
@@ -108,7 +101,6 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     src: "/more/translate.jpg",
     alt: "Craya Translate panel with auto-detect source input, target language selector, and one-click copy",
     icon: Languages,
-    desktopSpan: "lg:col-span-3",
   },
   {
     id: "downloads",
@@ -119,7 +111,6 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     src: "/more/downloads.jpg",
     alt: "Craya Downloads panel listing recent files, file sizes, and folder shortcut buttons",
     icon: Download,
-    desktopSpan: "lg:col-span-3",
   },
   {
     id: "screentime",
@@ -130,19 +121,23 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     src: "/more/screen-time.jpg",
     alt: "Craya Screen Time dashboard showing total active hours, category donut chart, and most used apps",
     icon: Clock,
-    desktopSpan: "lg:col-span-3",
   },
 ];
 
 export function MoreFeaturesGrid() {
   const reducedMotion = useReducedMotion();
-  const [filter, setFilter] = useState<string>("all");
+  const [activeIdx, setActiveIdx] = useState<number>(0);
   const [activeModalIdx, setActiveModalIdx] = useState<number | null>(null);
 
-  const visibleItems =
-    filter === "all"
-      ? SHOWCASE_ITEMS
-      : SHOWCASE_ITEMS.filter((item) => item.id === filter);
+  const activeItem = SHOWCASE_ITEMS[activeIdx] ?? SHOWCASE_ITEMS[0]!;
+  const activeNum = String(activeIdx + 1).padStart(2, "0");
+
+  const goPrev = () =>
+    setActiveIdx(
+      (prev) => (prev - 1 + SHOWCASE_ITEMS.length) % SHOWCASE_ITEMS.length
+    );
+  const goNext = () =>
+    setActiveIdx((prev) => (prev + 1) % SHOWCASE_ITEMS.length);
 
   useEffect(() => {
     if (activeModalIdx === null) return;
@@ -168,18 +163,6 @@ export function MoreFeaturesGrid() {
   const activeModalItem =
     activeModalIdx !== null ? SHOWCASE_ITEMS[activeModalIdx] ?? null : null;
 
-  const filterTabs = [
-    { id: "all", label: "All views", icon: Layers },
-    ...SHOWCASE_ITEMS.map((item) => ({
-      id: item.id,
-      label: item.tag,
-      icon: item.icon,
-    })),
-  ];
-
-  const activeTabLabel =
-    filterTabs.find((tab) => tab.id === filter)?.label ?? "All views";
-
   return (
     <section
       id="more"
@@ -187,16 +170,16 @@ export function MoreFeaturesGrid() {
       style={{ borderColor: "var(--line)" }}
     >
       <div className="max-w-[1120px] mx-auto">
-        {/* Aligned Section Header & Compact Icon Filter Bar */}
+        {/* Header & Underline Icon Dock */}
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
+          viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.36, ease: EASE }}
-          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 mb-8 border-b"
+          className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-6 border-b"
           style={{ borderColor: "var(--line)" }}
         >
-          <div className="max-w-[540px]">
+          <div className="max-w-[520px]">
             <h2
               className="text-[28px] sm:text-[36px] font-medium tracking-[-0.025em] leading-[1.15]"
               style={{ fontFamily: "var(--font-display)", color: "var(--text)" }}
@@ -207,174 +190,201 @@ export function MoreFeaturesGrid() {
               className="mt-3 text-[15px] leading-[1.6]"
               style={{ color: "var(--dim)" }}
             >
-              Small everyday utilities inside the same top bar. Filter by icon or open any view to inspect it up close.
+              Switch modules with the bar below or open any view full screen.
             </p>
           </div>
 
-          <div className="flex flex-col sm:items-end gap-2 self-start lg:self-end">
-            <span
-              className="font-mono text-[12px] tabular-nums"
-              style={{ color: "var(--faint)" }}
-            >
-              {activeTabLabel} · {visibleItems.length}{" "}
-              {visibleItems.length === 1 ? "view" : "views"}
-            </span>
-
-            <div
-              className="inline-flex flex-wrap items-center gap-1 p-1 rounded-[12px] border"
-              style={{
-                backgroundColor: "var(--surface)",
-                borderColor: "var(--line)",
-              }}
-              role="tablist"
-              aria-label="Filter utility views"
-            >
-              {filterTabs.map((tab) => {
-                const Icon = tab.icon;
-                const active = filter === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    title={tab.label}
-                    aria-label={tab.label}
-                    aria-selected={active}
-                    onClick={() => setFilter(tab.id)}
-                    className="relative w-8 h-8 rounded-[8px] flex items-center justify-center transition-colors cursor-pointer"
-                    style={{
-                      color: active ? "var(--accent-text)" : "var(--dim)",
-                    }}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="moreFilterPill"
-                        transition={{ duration: 0.22, ease: EASE }}
-                        className="absolute inset-0 rounded-[8px] border"
-                        style={{
-                          backgroundColor: "var(--surface-muted)",
-                          borderColor: "var(--line-strong)",
-                          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.08)",
-                        }}
-                      />
-                    )}
-                    <Icon className="relative z-10 w-4 h-4" strokeWidth={1.5} />
-                  </button>
-                );
-              })}
-            </div>
+          {/* Icon-only notch switcher along the hairline */}
+          <div
+            className="flex items-center gap-1 overflow-x-auto pb-1 -mb-1 self-start lg:self-end"
+            role="tablist"
+            aria-label="Select Craya module preview"
+          >
+            {SHOWCASE_ITEMS.map((item, idx) => {
+              const Icon = item.icon;
+              const active = idx === activeIdx;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  title={item.tag}
+                  aria-label={item.tag}
+                  aria-selected={active}
+                  onClick={() => setActiveIdx(idx)}
+                  className="relative w-10 h-10 rounded-[8px] flex items-center justify-center shrink-0 transition-colors cursor-pointer hover:text-[var(--text)]"
+                  style={{
+                    color: active ? "var(--text)" : "var(--faint)",
+                  }}
+                >
+                  <Icon className="w-[18px] h-[18px]" strokeWidth={1.5} />
+                  {active && (
+                    <motion.span
+                      layoutId="moreDockUnderline"
+                      transition={{ duration: 0.22, ease: EASE }}
+                      className="absolute bottom-0 left-2 right-2 h-[2px] rounded-full"
+                      style={{ backgroundColor: "var(--accent)" }}
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </motion.div>
 
-        {/* Varied 6-Column Rhythmic Grid (4+2, 2+2+2, 3+3, 3+3) */}
-        <motion.div
-          layout={!reducedMotion}
-          className={`grid gap-4 sm:gap-5 ${
-            visibleItems.length === 1
-              ? "grid-cols-1"
-              : "grid-cols-1 md:grid-cols-2 lg:grid-cols-6"
-          }`}
-        >
-          <AnimatePresence mode="popLayout">
-            {visibleItems.map((item, idx) => {
-              const Icon = item.icon;
-              const fullIndex = SHOWCASE_ITEMS.findIndex(
-                (entry) => entry.id === item.id
-              );
-              const num = String(fullIndex + 1).padStart(2, "0");
-              const spanClass =
-                visibleItems.length === 1
-                  ? "col-span-1"
-                  : `col-span-1 ${item.desktopSpan}`;
-
-              return (
-                <motion.article
-                  key={item.id}
-                  layout={!reducedMotion}
-                  initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  exit={
-                    reducedMotion
-                      ? { opacity: 0 }
-                      : { opacity: 0, scale: 0.98 }
-                  }
-                  viewport={{ once: true, amount: 0.12 }}
-                  transition={{
-                    duration: 0.32,
-                    delay: Math.min(idx, 5) * 0.04,
-                    ease: EASE,
-                  }}
-                  className={`${spanClass} group flex flex-col rounded-[16px] border p-4 sm:p-5 transition-colors hover:border-[var(--line-strong)]`}
-                  style={{
-                    backgroundColor: "var(--surface)",
-                    borderColor: "var(--line)",
-                  }}
+        {/* Open Featured Stage (Borderless Curved Screenshot) */}
+        <div className="mt-8">
+          <div className="relative aspect-[16/9] w-full rounded-[20px] overflow-hidden bg-[#13171D]">
+            <AnimatePresence mode="wait">
+              <motion.button
+                key={activeItem.id}
+                type="button"
+                onClick={() => setActiveModalIdx(activeIdx)}
+                aria-label={`Open full preview of ${activeItem.title}`}
+                initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={
+                  reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }
+                }
+                transition={{ duration: 0.24, ease: EASE }}
+                className="group relative block w-full h-full p-0 border-0 cursor-pointer text-left"
+              >
+                <Image
+                  src={activeItem.src}
+                  alt={activeItem.alt}
+                  fill
+                  unoptimized
+                  priority={activeIdx === 0}
+                  sizes="(max-width: 1120px) 100vw, 1120px"
+                  className="object-cover object-top"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-4 right-4 h-9 px-3 rounded-[8px] bg-[#0D0F12]/80 text-[#F8FAFC] text-[13px] font-medium inline-flex items-center gap-2 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity"
                 >
-                  {/* Quiet Header Meta */}
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span
-                      className="inline-flex items-center gap-2 text-[13px] font-medium"
-                      style={{ color: "var(--dim)" }}
-                    >
-                      <Icon className="w-4 h-4 shrink-0" strokeWidth={1.5} />
-                      <span>{item.tag}</span>
-                    </span>
-                    <span
-                      className="font-mono text-[12px] tabular-nums"
-                      style={{ color: "var(--faint)" }}
-                    >
-                      {num}
-                    </span>
-                  </div>
+                  <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.6} />
+                  <span>Full view</span>
+                </span>
+              </motion.button>
+            </AnimatePresence>
+          </div>
 
-                  {/* Nested Radius Image Frame (16 outer - 16/20 padding -> 12 inner) */}
-                  <button
-                    type="button"
-                    onClick={() => setActiveModalIdx(fullIndex)}
-                    aria-label={`Inspect ${item.title}`}
-                    className="relative w-full aspect-[16/9] rounded-[10px] overflow-hidden border p-0 cursor-pointer text-left block focus-visible:outline-2"
+          {/* Open Editorial Caption Bar */}
+          <div
+            className="mt-5 pb-8 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            style={{ borderColor: "var(--line)" }}
+          >
+            <div className="max-w-[68ch]">
+              <div className="flex items-center gap-2.5 text-[13px]">
+                <span
+                  className="font-mono text-[12px] tabular-nums"
+                  style={{ color: "var(--accent-text)" }}
+                >
+                  {activeNum}
+                </span>
+                <span style={{ color: "var(--faint)" }}>/</span>
+                <span style={{ color: "var(--dim)" }}>{activeItem.tag}</span>
+              </div>
+              <h3
+                className="mt-1.5 text-[20px] sm:text-[22px] font-medium leading-snug"
+                style={{
+                  fontFamily: "var(--font-display)",
+                  color: "var(--text)",
+                }}
+              >
+                {activeItem.title}
+              </h3>
+              <p
+                className="mt-1 text-[14.5px] leading-[1.6]"
+                style={{ color: "var(--dim)" }}
+              >
+                {activeItem.description}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="Previous module"
+                className="w-9 h-9 rounded-[8px] border flex items-center justify-center cursor-pointer transition-colors hover:bg-[var(--surface-muted)]"
+                style={{
+                  borderColor: "var(--line-strong)",
+                  color: "var(--text)",
+                }}
+              >
+                <ChevronLeft className="w-4 h-4" strokeWidth={1.5} />
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="Next module"
+                className="w-9 h-9 rounded-[8px] border flex items-center justify-center cursor-pointer transition-colors hover:bg-[var(--surface-muted)]"
+                style={{
+                  borderColor: "var(--line-strong)",
+                  color: "var(--text)",
+                }}
+              >
+                <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Borderless 3-Column Overview Strip (No Boxes, Pure Curved Previews) */}
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8">
+          {SHOWCASE_ITEMS.map((item, idx) => {
+            const active = idx === activeIdx;
+            const num = String(idx + 1).padStart(2, "0");
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveIdx(idx)}
+                className="group text-left cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-2 rounded-[12px]"
+              >
+                <div
+                  className={`relative aspect-[16/9] w-full rounded-[14px] overflow-hidden bg-[#13171D] transition-opacity duration-200 ${
+                    active ? "opacity-100 ring-2 ring-[var(--accent)]" : "opacity-80 group-hover:opacity-100"
+                  }`}
+                >
+                  <Image
+                    src={item.src}
+                    alt={item.alt}
+                    fill
+                    quality={90}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 360px"
+                    className="object-cover object-top"
+                  />
+                </div>
+
+                <div className="mt-3 flex items-baseline justify-between gap-2">
+                  <span
+                    className="text-[14.5px] font-medium transition-colors"
                     style={{
-                      borderColor: "var(--line)",
-                      backgroundColor: "var(--surface-muted)",
+                      fontFamily: "var(--font-display)",
+                      color: active ? "var(--text)" : "var(--dim)",
                     }}
                   >
-                    <Image
-                      src={item.src}
-                      alt={item.alt}
-                      fill
-                      quality={90}
-                      sizes={
-                        item.desktopSpan === "lg:col-span-4"
-                          ? "(max-width: 768px) 100vw, (max-width: 1200px) 66vw, 720px"
-                          : "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 560px"
-                      }
-                      className="object-cover object-top"
-                    />
-                  </button>
-
-                  {/* Copy */}
-                  <div className="mt-4 flex-1 flex flex-col">
-                    <h3
-                      className="text-[16px] font-medium leading-snug"
-                      style={{
-                        fontFamily: "var(--font-display)",
-                        color: "var(--text)",
-                      }}
-                    >
-                      {item.title}
-                    </h3>
-                    <p
-                      className="mt-1.5 text-[13.5px] leading-[1.6]"
-                      style={{ color: "var(--dim)" }}
-                    >
-                      {item.description}
-                    </p>
-                  </div>
-                </motion.article>
-              );
-            })}
-          </AnimatePresence>
-        </motion.div>
+                    {item.tag}
+                  </span>
+                  <span
+                    className="font-mono text-[12px] tabular-nums"
+                    style={{ color: active ? "var(--accent-text)" : "var(--faint)" }}
+                  >
+                    {num}
+                  </span>
+                </div>
+                <p
+                  className="mt-0.5 text-[13px] leading-[1.5]"
+                  style={{ color: "var(--faint)" }}
+                >
+                  {item.title}
+                </p>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Full-Screen Lightbox Modal */}
@@ -386,27 +396,24 @@ export function MoreFeaturesGrid() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: EASE }}
             onClick={() => setActiveModalIdx(null)}
-            className="fixed inset-0 z-50 bg-black/88 flex items-center justify-center p-4 sm:p-8"
+            className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 sm:p-8"
             role="dialog"
             aria-modal="true"
             aria-labelledby="moreLightboxTitle"
           >
             <motion.div
-              initial={reducedMotion ? false : { opacity: 0, y: 12, scale: 0.98 }}
+              initial={reducedMotion ? false : { opacity: 0, y: 10, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={
                 reducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, y: 8, scale: 0.98 }
+                  : { opacity: 0, y: 6, scale: 0.98 }
               }
               transition={{ duration: 0.22, ease: EASE }}
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-[1280px]"
             >
-              <div
-                className="relative aspect-[16/9] w-full rounded-[16px] overflow-hidden border"
-                style={{ borderColor: "var(--line-strong)" }}
-              >
+              <div className="relative aspect-[16/9] w-full rounded-[16px] overflow-hidden bg-[#13171D]">
                 <Image
                   src={activeModalItem.src}
                   alt={activeModalItem.alt}
