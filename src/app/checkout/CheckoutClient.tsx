@@ -10,9 +10,9 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  KeyRound,
   Mail,
   ShieldCheck,
-  Sparkles,
   User,
 } from "lucide-react";
 import { CrayaLogo, CrayaMark } from "../../components/CrayaLogo";
@@ -240,24 +240,6 @@ export function CheckoutClient() {
         src="https://checkout.razorpay.com/v1/checkout.js"
         strategy="afterInteractive"
       />
-      {/* Subtle Ambient Accent Glow */}
-      <motion.div
-        aria-hidden="true"
-        animate={
-          reducedMotion
-            ? { opacity: 0.4, scale: 1 }
-            : {
-              opacity: [0.35, 0.55, 0.35],
-              scale: [1, 1.04, 1],
-            }
-        }
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none fixed -top-32 left-1/2 -translate-x-1/2 w-[680px] h-[260px] rounded-full blur-3xl"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(139, 92, 246, 0.16), transparent 70%)",
-        }}
-      />
 
       {/* Top Navigation */}
       <motion.header
@@ -300,10 +282,10 @@ export function CheckoutClient() {
                 initial={reducedMotion ? false : { opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.3, delay: 0.06, ease: EASE }}
-                className="inline-flex items-center gap-1.5 text-[12px] font-mono uppercase tracking-[0.08em] mb-2.5"
+                className="inline-flex items-center gap-1.5 text-[12px] font-mono mb-2.5"
                 style={{ color: "var(--accent-text)" }}
               >
-                <Sparkles className="w-3.5 h-3.5" strokeWidth={1.7} />
+                <KeyRound className="w-3.5 h-3.5" strokeWidth={1.6} />
                 <span>Buy now</span>
               </motion.span>
 
@@ -348,7 +330,7 @@ export function CheckoutClient() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Enter your name"
-                    className="w-full h-11 pl-10 pr-3.5 rounded-[10px] border text-[14px] outline-none transition-all duration-200 focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/20"
+                    className="w-full h-11 pl-10 pr-3.5 rounded-[10px] border text-[14px] outline-none transition-[border-color,box-shadow] duration-200 focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/20"
                     style={{
                       backgroundColor: "var(--surface-muted)",
                       borderColor: "var(--line-strong)",
@@ -386,7 +368,7 @@ export function CheckoutClient() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full h-11 pl-10 pr-3.5 rounded-[10px] border text-[14px] outline-none transition-all duration-200 focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/20"
+                    className="w-full h-11 pl-10 pr-3.5 rounded-[10px] border text-[14px] outline-none transition-[border-color,box-shadow] duration-200 focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/20"
                     style={{
                       backgroundColor: "var(--surface-muted)",
                       borderColor: "var(--line-strong)",

@@ -93,15 +93,6 @@ export default function TermsPage() {
             boxShadow: "var(--shadow-soft)",
           }}
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-0 inset-x-10 h-[1px]"
-            style={{
-              background:
-                "linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.65), transparent)",
-            }}
-          />
-
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <span
               className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[12px] font-mono border"

@@ -298,7 +298,7 @@ export function MoreFeaturesGrid() {
                       fill
                       quality={90}
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 600px"
-                      className="object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                      className="object-cover object-top"
                     />
                   </button>
                 </div>
@@ -309,7 +309,7 @@ export function MoreFeaturesGrid() {
                   style={{ borderColor: "var(--line)" }}
                 >
                   <h3
-                    className="text-[18px] font-medium tracking-[-0.02em] leading-snug"
+                    className="text-[18px] font-medium leading-snug"
                     style={{
                       fontFamily: "var(--font-display)",
                       color: "var(--text)",

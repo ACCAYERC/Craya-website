@@ -38,7 +38,7 @@ export function CrayaLogo({
       <CrayaMark size={size} priority={priority} />
       {showWordmark && (
         <span
-          className="text-[18px] tracking-[-0.03em] font-bold leading-none select-none"
+          className="text-[18px] tracking-[-0.01em] font-semibold leading-none select-none"
           style={{ fontFamily: "var(--font-pixel)" }}
         >
           <span style={{ color: "var(--accent-text)" }}>Cra</span>

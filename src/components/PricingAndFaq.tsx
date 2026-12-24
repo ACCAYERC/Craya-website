@@ -168,7 +168,7 @@ export function PricingAndFaq() {
               </span>
               <div>
                 <h2
-                  className="text-[19px] font-medium tracking-[-0.02em] leading-tight"
+                  className="text-[19px] font-medium leading-tight"
                   style={{
                     fontFamily: "var(--font-display)",
                     color: "var(--text)",
@@ -249,7 +249,7 @@ export function PricingAndFaq() {
               aria-valuenow={claimedSlots}
             >
               <div
-                className="h-full rounded-full transition-all duration-300"
+                className="h-full rounded-full transition-[width] duration-300"
                 style={{
                   width: `${claimedPct}%`,
                   backgroundColor: "var(--accent)",

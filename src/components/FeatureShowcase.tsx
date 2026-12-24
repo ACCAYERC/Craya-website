@@ -3,12 +3,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
+  Cpu,
   Disc3,
   Download,
   Languages,
   Pause,
   Play,
-  Sparkles,
   Timer,
 } from "lucide-react";
 
@@ -29,7 +29,7 @@ const FEATURE_ITEMS = [
     num: "02",
     title: "Your AI tools, found for you",
     desc: "Craya scans for desktop AI apps on your PC and puts them one click away.",
-    icon: Sparkles,
+    icon: Cpu,
     videoSrc: "/agentic-demo.mp4",
     videoLabel: "AI agents demo in Craya",
   },

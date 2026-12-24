@@ -7,8 +7,8 @@ export function ScrollProgressBar() {
   const reducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 30,
+    stiffness: 200,
+    damping: 32,
     restDelta: 0.001,
   });
 
@@ -19,9 +19,7 @@ export function ScrollProgressBar() {
       aria-hidden="true"
       style={{
         scaleX,
-        background:
-          "linear-gradient(90deg, var(--accent), rgba(0, 255, 135, 0.85))",
-        boxShadow: "0 0 10px rgba(0, 255, 135, 0.35)",
+        backgroundColor: "var(--accent)",
       }}
       className="fixed top-0 left-0 right-0 h-[2px] origin-left z-[60] pointer-events-none"
     />
