@@ -29,6 +29,7 @@ interface ShowcaseItem {
   src: string;
   alt: string;
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  desktopSpan: string;
 }
 
 const SHOWCASE_ITEMS: ShowcaseItem[] = [
@@ -41,6 +42,7 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     src: "/more/overview-hud.jpg",
     alt: "Craya Overview HUD floating over a desktop screen with media controls, local clock, quick toggles, and system stats",
     icon: LayoutGrid,
+    desktopSpan: "lg:col-span-4",
   },
   {
     id: "insomnia",
@@ -51,6 +53,7 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     src: "/more/smart-insomnia.jpg",
     alt: "Craya Smart Insomnia panel showing duration presets, screen unlock toggle, AI agent auto-wake, and battery saver power slider",
     icon: Moon,
+    desktopSpan: "lg:col-span-2",
   },
   {
     id: "system",
@@ -61,6 +64,7 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     src: "/more/system-monitor.jpg",
     alt: "Craya System Monitor displaying circular CPU, GPU, and memory gauges next to top running processes",
     icon: Cpu,
+    desktopSpan: "lg:col-span-2",
   },
   {
     id: "timer",
@@ -71,16 +75,7 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     src: "/more/focus-timer.jpg",
     alt: "Craya Focus Timer featuring an interactive 25-minute ring, duration presets, start button, and daily session count",
     icon: Timer,
-  },
-  {
-    id: "dropshelf",
-    tag: "Drop Shelf",
-    title: "Send files to your phone over Wi-Fi",
-    description:
-      "Drag files onto the top notch to generate a local QR code and link so any phone or tablet on the same Wi-Fi network can download them immediately.",
-    src: "/more/drop-shelf.jpg",
-    alt: "Craya Drop Shelf showing a local Wi-Fi QR code scanner, transfer instructions, and copy link button",
-    icon: FolderUp,
+    desktopSpan: "lg:col-span-2",
   },
   {
     id: "calendar",
@@ -91,6 +86,18 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     src: "/more/calendar-tasks.jpg",
     alt: "Craya Calendar view showing December 2026 dates alongside daily tasks and reminder controls",
     icon: Calendar,
+    desktopSpan: "lg:col-span-2",
+  },
+  {
+    id: "dropshelf",
+    tag: "Drop Shelf",
+    title: "Send files to your phone over Wi-Fi",
+    description:
+      "Drag files onto the top notch to generate a local QR code and link so any phone or tablet on the same Wi-Fi network can download them immediately.",
+    src: "/more/drop-shelf.jpg",
+    alt: "Craya Drop Shelf showing a local Wi-Fi QR code scanner, transfer instructions, and copy link button",
+    icon: FolderUp,
+    desktopSpan: "lg:col-span-3",
   },
   {
     id: "translate",
@@ -101,6 +108,7 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     src: "/more/translate.jpg",
     alt: "Craya Translate panel with auto-detect source input, target language selector, and one-click copy",
     icon: Languages,
+    desktopSpan: "lg:col-span-3",
   },
   {
     id: "downloads",
@@ -111,6 +119,7 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     src: "/more/downloads.jpg",
     alt: "Craya Downloads panel listing recent files, file sizes, and folder shortcut buttons",
     icon: Download,
+    desktopSpan: "lg:col-span-3",
   },
   {
     id: "screentime",
@@ -121,6 +130,7 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     src: "/more/screen-time.jpg",
     alt: "Craya Screen Time dashboard showing total active hours, category donut chart, and most used apps",
     icon: Clock,
+    desktopSpan: "lg:col-span-3",
   },
 ];
 
@@ -167,168 +177,205 @@ export function MoreFeaturesGrid() {
     })),
   ];
 
+  const activeTabLabel =
+    filterTabs.find((tab) => tab.id === filter)?.label ?? "All views";
+
   return (
     <section
       id="more"
-      className="w-full border-t py-16 sm:py-20"
+      className="border-t py-20 sm:py-24 px-5 sm:px-6"
       style={{ borderColor: "var(--line)" }}
     >
-      {/* Full-Width Header Bar */}
-      <motion.div
-        initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.36, ease: EASE }}
-        className="w-full px-5 sm:px-8 lg:px-10 pb-8 border-b flex flex-col lg:flex-row lg:items-end justify-between gap-6"
-        style={{ borderColor: "var(--line)" }}
-      >
-        <div className="max-w-[600px]">
-          <h2
-            className="text-[28px] sm:text-[36px] font-medium tracking-[-0.025em] leading-[1.15]"
-            style={{ fontFamily: "var(--font-display)", color: "var(--text)" }}
-          >
-            Everything you need, one hover away
-          </h2>
-          <p
-            className="mt-3 text-[15.5px] leading-[1.6]"
-            style={{ color: "var(--dim)" }}
-          >
-            Small everyday utilities built right into the Craya bar. Pick an icon to filter or click any view to inspect it up close.
-          </p>
-        </div>
-
-        <div
-          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-full border self-start"
-          style={{
-            backgroundColor: "var(--surface)",
-            borderColor: "var(--line)",
-          }}
-          role="tablist"
-          aria-label="Filter utility views"
+      <div className="max-w-[1120px] mx-auto">
+        {/* Aligned Section Header & Compact Icon Filter Bar */}
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.36, ease: EASE }}
+          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 mb-8 border-b"
+          style={{ borderColor: "var(--line)" }}
         >
-          {filterTabs.map((tab) => {
-            const Icon = tab.icon;
-            const active = filter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                title={tab.label}
-                aria-label={tab.label}
-                aria-selected={active}
-                onClick={() => setFilter(tab.id)}
-                className="relative w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer"
-                style={{
-                  color: active ? "var(--accent-text)" : "var(--dim)",
-                }}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="moreFilterPill"
-                    transition={{ duration: 0.22, ease: EASE }}
-                    className="absolute inset-0 rounded-full"
-                    style={{ backgroundColor: "var(--surface-muted)" }}
-                  />
-                )}
-                <Icon className="relative z-10 w-4 h-4" strokeWidth={1.6} />
-              </button>
-            );
-          })}
-        </div>
-      </motion.div>
+          <div className="max-w-[540px]">
+            <h2
+              className="text-[28px] sm:text-[36px] font-medium tracking-[-0.025em] leading-[1.15]"
+              style={{ fontFamily: "var(--font-display)", color: "var(--text)" }}
+            >
+              Everything you need, one hover away
+            </h2>
+            <p
+              className="mt-3 text-[15px] leading-[1.6]"
+              style={{ color: "var(--dim)" }}
+            >
+              Small everyday utilities inside the same top bar. Filter by icon or open any view to inspect it up close.
+            </p>
+          </div>
 
-      {/* Full-Width Segmented Grid */}
-      <motion.div
-        layout={!reducedMotion}
-        className={`w-full grid ${visibleItems.length === 1
-            ? "grid-cols-1"
-            : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
-          }`}
-      >
-        <AnimatePresence mode="popLayout">
-          {visibleItems.map((item, idx) => {
-            const Icon = item.icon;
-            const fullIndex = SHOWCASE_ITEMS.findIndex(
-              (entry) => entry.id === item.id
-            );
-            return (
-              <motion.article
-                key={item.id}
-                layout={!reducedMotion}
-                initial={reducedMotion ? false : { opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                exit={
-                  reducedMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, scale: 0.98 }
-                }
-                viewport={{ once: true, amount: 0.12 }}
-                transition={{
-                  duration: 0.34,
-                  delay: Math.min(idx, 5) * 0.035,
-                  ease: EASE,
-                }}
-                className="group flex flex-col justify-between p-6 sm:p-8 border-b border-r"
-                style={{ borderColor: "var(--line)" }}
-              >
-                <div>
-                  {/* Top Segment Line */}
-                  <div
-                    className="flex items-center gap-2 pb-3.5 mb-5 border-b text-[12px] font-medium"
+          <div className="flex flex-col sm:items-end gap-2 self-start lg:self-end">
+            <span
+              className="font-mono text-[12px] tabular-nums"
+              style={{ color: "var(--faint)" }}
+            >
+              {activeTabLabel} · {visibleItems.length}{" "}
+              {visibleItems.length === 1 ? "view" : "views"}
+            </span>
+
+            <div
+              className="inline-flex flex-wrap items-center gap-1 p-1 rounded-[12px] border"
+              style={{
+                backgroundColor: "var(--surface)",
+                borderColor: "var(--line)",
+              }}
+              role="tablist"
+              aria-label="Filter utility views"
+            >
+              {filterTabs.map((tab) => {
+                const Icon = tab.icon;
+                const active = filter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    title={tab.label}
+                    aria-label={tab.label}
+                    aria-selected={active}
+                    onClick={() => setFilter(tab.id)}
+                    className="relative w-8 h-8 rounded-[8px] flex items-center justify-center transition-colors cursor-pointer"
                     style={{
-                      borderColor: "var(--line)",
-                      color: "var(--accent-text)",
+                      color: active ? "var(--accent-text)" : "var(--dim)",
                     }}
                   >
-                    <Icon className="w-4 h-4 shrink-0" strokeWidth={1.6} />
-                    <span>{item.tag}</span>
+                    {active && (
+                      <motion.span
+                        layoutId="moreFilterPill"
+                        transition={{ duration: 0.22, ease: EASE }}
+                        className="absolute inset-0 rounded-[8px] border"
+                        style={{
+                          backgroundColor: "var(--surface-muted)",
+                          borderColor: "var(--line-strong)",
+                          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.08)",
+                        }}
+                      />
+                    )}
+                    <Icon className="relative z-10 w-4 h-4" strokeWidth={1.5} />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Varied 6-Column Rhythmic Grid (4+2, 2+2+2, 3+3, 3+3) */}
+        <motion.div
+          layout={!reducedMotion}
+          className={`grid gap-4 sm:gap-5 ${
+            visibleItems.length === 1
+              ? "grid-cols-1"
+              : "grid-cols-1 md:grid-cols-2 lg:grid-cols-6"
+          }`}
+        >
+          <AnimatePresence mode="popLayout">
+            {visibleItems.map((item, idx) => {
+              const Icon = item.icon;
+              const fullIndex = SHOWCASE_ITEMS.findIndex(
+                (entry) => entry.id === item.id
+              );
+              const num = String(fullIndex + 1).padStart(2, "0");
+              const spanClass =
+                visibleItems.length === 1
+                  ? "col-span-1"
+                  : `col-span-1 ${item.desktopSpan}`;
+
+              return (
+                <motion.article
+                  key={item.id}
+                  layout={!reducedMotion}
+                  initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  exit={
+                    reducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, scale: 0.98 }
+                  }
+                  viewport={{ once: true, amount: 0.12 }}
+                  transition={{
+                    duration: 0.32,
+                    delay: Math.min(idx, 5) * 0.04,
+                    ease: EASE,
+                  }}
+                  className={`${spanClass} group flex flex-col rounded-[16px] border p-4 sm:p-5 transition-colors hover:border-[var(--line-strong)]`}
+                  style={{
+                    backgroundColor: "var(--surface)",
+                    borderColor: "var(--line)",
+                  }}
+                >
+                  {/* Quiet Header Meta */}
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span
+                      className="inline-flex items-center gap-2 text-[13px] font-medium"
+                      style={{ color: "var(--dim)" }}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                      <span>{item.tag}</span>
+                    </span>
+                    <span
+                      className="font-mono text-[12px] tabular-nums"
+                      style={{ color: "var(--faint)" }}
+                    >
+                      {num}
+                    </span>
                   </div>
 
-                  {/* Borderless Curved Card Image */}
+                  {/* Nested Radius Image Frame (16 outer - 16/20 padding -> 12 inner) */}
                   <button
                     type="button"
                     onClick={() => setActiveModalIdx(fullIndex)}
                     aria-label={`Inspect ${item.title}`}
-                    className="relative w-full aspect-[16/9] rounded-[16px] overflow-hidden border-0 p-0 cursor-pointer text-left block focus-visible:outline-2"
+                    className="relative w-full aspect-[16/9] rounded-[10px] overflow-hidden border p-0 cursor-pointer text-left block focus-visible:outline-2"
+                    style={{
+                      borderColor: "var(--line)",
+                      backgroundColor: "var(--surface-muted)",
+                    }}
                   >
                     <Image
                       src={item.src}
                       alt={item.alt}
                       fill
                       quality={90}
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 600px"
+                      sizes={
+                        item.desktopSpan === "lg:col-span-4"
+                          ? "(max-width: 768px) 100vw, (max-width: 1200px) 66vw, 720px"
+                          : "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 560px"
+                      }
                       className="object-cover object-top"
                     />
                   </button>
-                </div>
 
-                {/* Bottom Text Segment Line */}
-                <div
-                  className="pt-4 mt-5 border-t"
-                  style={{ borderColor: "var(--line)" }}
-                >
-                  <h3
-                    className="text-[18px] font-medium leading-snug"
-                    style={{
-                      fontFamily: "var(--font-display)",
-                      color: "var(--text)",
-                    }}
-                  >
-                    {item.title}
-                  </h3>
-                  <p
-                    className="mt-1.5 text-[14px] leading-[1.6]"
-                    style={{ color: "var(--dim)" }}
-                  >
-                    {item.description}
-                  </p>
-                </div>
-              </motion.article>
-            );
-          })}
-        </AnimatePresence>
-      </motion.div>
+                  {/* Copy */}
+                  <div className="mt-4 flex-1 flex flex-col">
+                    <h3
+                      className="text-[16px] font-medium leading-snug"
+                      style={{
+                        fontFamily: "var(--font-display)",
+                        color: "var(--text)",
+                      }}
+                    >
+                      {item.title}
+                    </h3>
+                    <p
+                      className="mt-1.5 text-[13.5px] leading-[1.6]"
+                      style={{ color: "var(--dim)" }}
+                    >
+                      {item.description}
+                    </p>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </AnimatePresence>
+        </motion.div>
+      </div>
 
       {/* Full-Screen Lightbox Modal */}
       <AnimatePresence>
@@ -339,26 +386,26 @@ export function MoreFeaturesGrid() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: EASE }}
             onClick={() => setActiveModalIdx(null)}
-            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
+            className="fixed inset-0 z-50 bg-black/88 flex items-center justify-center p-4 sm:p-8"
             role="dialog"
             aria-modal="true"
             aria-labelledby="moreLightboxTitle"
           >
             <motion.div
-              initial={reducedMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
+              initial={reducedMotion ? false : { opacity: 0, y: 12, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={
                 reducedMotion
                   ? { opacity: 0 }
                   : { opacity: 0, y: 8, scale: 0.98 }
               }
-              transition={{ duration: 0.24, ease: EASE }}
+              transition={{ duration: 0.22, ease: EASE }}
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-[1280px]"
             >
               <div
                 className="relative aspect-[16/9] w-full rounded-[16px] overflow-hidden border"
-                style={{ borderColor: "var(--line)" }}
+                style={{ borderColor: "var(--line-strong)" }}
               >
                 <Image
                   src={activeModalItem.src}
@@ -372,9 +419,9 @@ export function MoreFeaturesGrid() {
                   type="button"
                   onClick={() => setActiveModalIdx(null)}
                   aria-label="Close preview"
-                  className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[#0D0F12]/85 text-[#F8FAFC] flex items-center justify-center cursor-pointer"
+                  className="absolute top-3.5 right-3.5 w-9 h-9 rounded-[8px] border border-white/15 bg-[#0D0F12]/90 text-[#F8FAFC] flex items-center justify-center cursor-pointer transition-colors hover:bg-[#181D24]"
                 >
-                  <X className="w-4 h-4" strokeWidth={1.7} />
+                  <X className="w-4 h-4" strokeWidth={1.5} />
                 </button>
               </div>
 
@@ -385,7 +432,7 @@ export function MoreFeaturesGrid() {
                 <div>
                   <h3
                     id="moreLightboxTitle"
-                    className="text-[19px] font-medium text-[#F8FAFC]"
+                    className="text-[18px] font-medium text-[#F8FAFC]"
                     style={{ fontFamily: "var(--font-display)" }}
                   >
                     {activeModalItem.title}
@@ -402,26 +449,38 @@ export function MoreFeaturesGrid() {
                     onClick={() =>
                       setActiveModalIdx((prev) =>
                         prev === null
-                          ? 0
+                          ? null
                           : (prev - 1 + SHOWCASE_ITEMS.length) %
-                          SHOWCASE_ITEMS.length
+                            SHOWCASE_ITEMS.length
                       )
                     }
-                    className="w-9 h-9 rounded-full border border-white/15 bg-[#13171D] text-[#F8FAFC] flex items-center justify-center cursor-pointer"
+                    className="w-9 h-9 rounded-[8px] border flex items-center justify-center cursor-pointer transition-colors hover:bg-[#181D24]"
+                    style={{
+                      borderColor: "var(--line-strong)",
+                      backgroundColor: "var(--surface)",
+                      color: "var(--text)",
+                    }}
                   >
-                    <ChevronLeft className="w-4 h-4" strokeWidth={1.7} />
+                    <ChevronLeft className="w-4 h-4" strokeWidth={1.5} />
                   </button>
                   <button
                     type="button"
                     aria-label="Next screenshot"
                     onClick={() =>
                       setActiveModalIdx((prev) =>
-                        prev === null ? 0 : (prev + 1) % SHOWCASE_ITEMS.length
+                        prev === null
+                          ? null
+                          : (prev + 1) % SHOWCASE_ITEMS.length
                       )
                     }
-                    className="w-9 h-9 rounded-full border border-white/15 bg-[#13171D] text-[#F8FAFC] flex items-center justify-center cursor-pointer"
+                    className="w-9 h-9 rounded-[8px] border flex items-center justify-center cursor-pointer transition-colors hover:bg-[#181D24]"
+                    style={{
+                      borderColor: "var(--line-strong)",
+                      backgroundColor: "var(--surface)",
+                      color: "var(--text)",
+                    }}
                   >
-                    <ChevronRight className="w-4 h-4" strokeWidth={1.7} />
+                    <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
                   </button>
                 </div>
               </div>
